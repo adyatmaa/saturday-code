@@ -44,7 +44,13 @@ export const BlocklyWorkspace: React.FC<BlocklyWorkspaceProps> = ({
           name: "Math",
           colour: "#5b67a5",
           contents: [
-            { kind: "block", type: "math_number" },
+            {
+              kind: "block",
+              type: "math_number",
+              fields: {
+                NUM: 5,
+              },
+            },
             { kind: "block", type: "math_arithmetic" },
           ],
         },

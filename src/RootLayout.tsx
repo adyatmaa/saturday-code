@@ -1,6 +1,13 @@
-import { Link, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 
 const RootLayout = () => {
+  const links = [
+    { name: "Home", url: "/" },
+    { name: "Catalog", url: "/catalog" },
+    { name: "About", url: "/about" },
+    { name: "Playground", url: "/playground" },
+  ];
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 selection:bg-emerald-500/20 selection:text-emerald-300">
       {/* Global Navigation */}
@@ -20,24 +27,20 @@ const RootLayout = () => {
           </span>
         </Link>
         <div className="flex items-center gap-6 text-sm font-medium text-zinc-400">
-          <Link
-            to="/"
-            className="text-zinc-100 hover:text-white transition-colors"
-          >
-            Home
-          </Link>
-          <Link to="/catalog" className="hover:text-zinc-200 transition-colors">
-            Catalog
-          </Link>
-          <Link to="/about" className="hover:text-zinc-200 transition-colors">
-            About
-          </Link>
-          <Link
-            to="/playground"
-            className="hover:text-zinc-200 transition-colors"
-          >
-            Playground
-          </Link>
+          {links.map((items) => {
+            return (
+              <NavLink
+                to={items.url}
+                className={({ isActive }) =>
+                  isActive
+                    ? "text-zinc-100 hover:text-white transition-colors"
+                    : "text-zinc-600 hover:text-white transition-colors"
+                }
+              >
+                {items.name}
+              </NavLink>
+            );
+          })}
         </div>
       </nav>
 
