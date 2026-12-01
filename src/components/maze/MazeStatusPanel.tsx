@@ -1,0 +1,92 @@
+import React from "react";
+import mazeAvatar from "@/assets/maze/ava.svg";
+import { AlertTriangle, CheckCircle2, ChevronRight, Flag } from "lucide-react";
+
+interface MazeStatusPanelProps {
+  levelIndex: number;
+  hasNextLevel: boolean;
+  isGoalReached: boolean;
+  isRunning: boolean;
+  steps: number;
+  blockCount: number;
+  errorMsg: string | null;
+  onNextLevel: () => void;
+}
+
+export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
+  levelIndex,
+  hasNextLevel,
+  isGoalReached,
+  isRunning,
+  steps,
+  blockCount,
+  errorMsg,
+  onNextLevel,
+}) => {
+  return (
+    <>
+      {/* Completion Banner */}
+      {isGoalReached && !isRunning && (
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="size-5 text-emerald-400 shrink-0 mt-0.5" />
+            <div>
+              <h2 className="text-sm font-semibold text-emerald-300">
+                Level {levelIndex + 1} Solved
+              </h2>
+              <p className="text-xs text-zinc-300 mt-0.5">
+                Goal reached in {steps} {steps === 1 ? "step" : "steps"} using{" "}
+                {blockCount} {blockCount === 1 ? "block" : "blocks"}.
+              </p>
+            </div>
+          </div>
+
+          {hasNextLevel && (
+            <button
+              type="button"
+              onClick={onNextLevel}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            >
+              <span>Next</span>
+              <ChevronRight className="size-3.5" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Execution Error / Hint Banner */}
+      {errorMsg && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex items-start gap-2.5 text-xs text-amber-200">
+          <AlertTriangle className="size-4 text-amber-400 shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {/* Compact Tile Legend */}
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-zinc-400">
+        <div className="flex items-center gap-1.5">
+          <img
+            src={mazeAvatar}
+            alt="Agent"
+            className="size-4 rounded rotate-90"
+          />
+          <span>Agent (2)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="size-4 rounded bg-emerald-500/15 border border-emerald-500/50 flex items-center justify-center">
+            <Flag className="size-2.5 text-emerald-400" />
+          </span>
+          <span>Goal (3)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="size-4 rounded bg-zinc-800/80 border border-zinc-700/60" />
+          <span>Path (1)</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="size-4 rounded bg-zinc-950 border border-zinc-900" />
+          <span>Wall (0)</span>
+        </div>
+      </div>
+    </>
+  );
+};

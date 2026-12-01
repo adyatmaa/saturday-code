@@ -1,0 +1,108 @@
+import React from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  HelpCircle,
+} from "lucide-react";
+
+interface TurtleStatusPanelProps {
+  levelIndex: number;
+  hasNextLevel: boolean;
+  isSolved: boolean;
+  accuracy: number;
+  blockCount: number;
+  errorMsg: string | null;
+  checkColour: boolean;
+  hint: string;
+  showHint: boolean;
+  onToggleHint: () => void;
+  onNextLevel: () => void;
+}
+
+export const TurtleStatusPanel: React.FC<TurtleStatusPanelProps> = ({
+  levelIndex,
+  hasNextLevel,
+  isSolved,
+  accuracy,
+  blockCount,
+  errorMsg,
+  checkColour,
+  hint,
+  showHint,
+  onToggleHint,
+  onNextLevel,
+}) => {
+  return (
+    <>
+      {/* Completion Banner */}
+      {isSolved && (
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <CheckCircle2
+              className="size-5 text-emerald-400 shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <div>
+              <h2 className="text-sm font-semibold text-emerald-300">
+                Level {levelIndex + 1} Solved
+              </h2>
+              <p className="text-xs text-zinc-300 mt-0.5">
+                Target matched ({accuracy}%) using {blockCount}{" "}
+                {blockCount === 1 ? "block" : "blocks"}.
+              </p>
+            </div>
+          </div>
+
+          {hasNextLevel && (
+            <button
+              type="button"
+              onClick={onNextLevel}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              <span>Next</span>
+              <ChevronRight className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Execution Error / Match Feedback Banner */}
+      {errorMsg && (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex items-start gap-2.5 text-xs text-amber-200">
+          <AlertTriangle
+            className="size-4 text-amber-400 shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {/* Level Hint & Rule Footer */}
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3 space-y-2 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[11px] text-zinc-400">
+            {checkColour
+              ? "Verification: Shape and colour match"
+              : "Verification: Shape match"}
+          </span>
+
+          <button
+            type="button"
+            onClick={onToggleHint}
+            className="inline-flex items-center gap-1.5 text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded px-1.5 py-0.5"
+          >
+            <HelpCircle className="size-3.5" aria-hidden="true" />
+            <span>{showHint ? "Hide Hint" : "Show Hint"}</span>
+          </button>
+        </div>
+
+        {showHint && (
+          <p className="text-zinc-300 leading-relaxed pt-1 border-t border-zinc-800/80">
+            {hint}
+          </p>
+        )}
+      </div>
+    </>
+  );
+};

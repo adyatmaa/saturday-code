@@ -16,10 +16,6 @@ export const router = createBrowserRouter([
         index: true,
         Component: Hero,
       },
-      // {
-      //   path: "/get-started",
-      //   Component: About,
-      // },
       {
         path: "/about",
         Component: About,
@@ -37,7 +33,7 @@ export const router = createBrowserRouter([
         Component: MazeScreen,
       },
       {
-        path: "/turtle",
+        path: "/turtle/:level?",
         Component: TurtleScreen,
       },
     ],

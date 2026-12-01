@@ -20,6 +20,13 @@ import {
   resetAllMazeProgress,
   type MazeLevelProgress,
 } from "@/lib/maze/storage";
+import { TURTLE_QUESTIONS } from "@/lib/turtle/question";
+import {
+  getFinishedTurtleLevels,
+  hasAnyTurtleProgress,
+  resetAllTurtleProgress,
+  type TurtleLevelProgress,
+} from "@/lib/turtle/storage";
 
 interface Lesson {
   id: string;
@@ -116,18 +123,27 @@ export const Hero: React.FC = () => {
   const [activeLessonId, setActiveLessonId] = useState<string>("lesson-2");
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [runLog, setRunLog] = useState<string | null>(null);
-  const [finishedLevels, setFinishedLevels] = useState<MazeLevelProgress[]>(
-    () => getFinishedMazeLevels(),
-  );
-  const [hasSavedProgress, setHasSavedProgress] = useState<boolean>(() =>
-    hasAnyMazeProgress(),
+  const [finishedMazeLevels, setFinishedMazeLevels] = useState<
+    MazeLevelProgress[]
+  >(() => getFinishedMazeLevels());
+  const [finishedTurtleLevels, setFinishedTurtleLevels] = useState<
+    TurtleLevelProgress[]
+  >(() => getFinishedTurtleLevels());
+  const [hasSavedProgress, setHasSavedProgress] = useState<boolean>(
+    () => hasAnyMazeProgress() || hasAnyTurtleProgress(),
   );
 
   const handleResetAllProgress = () => {
     resetAllMazeProgress();
-    setFinishedLevels([]);
+    resetAllTurtleProgress();
+    setFinishedMazeLevels([]);
+    setFinishedTurtleLevels([]);
     setHasSavedProgress(false);
   };
+
+  const totalFinishedCount =
+    finishedMazeLevels.length + finishedTurtleLevels.length;
+  const totalQuestionsCount = mazeMaps.length + TURTLE_QUESTIONS.length;
 
   const activeLesson =
     LESSONS.find((lesson) => lesson.id === activeLessonId) || LESSONS[1];
@@ -435,7 +451,7 @@ export const Hero: React.FC = () => {
                   Finished Questions
                 </h2>
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300">
-                  {finishedLevels.length} / {mazeMaps.length} solved
+                  {totalFinishedCount} / {totalQuestionsCount} solved
                 </span>
               </div>
               <p className="text-xs text-zinc-400">
@@ -459,30 +475,39 @@ export const Hero: React.FC = () => {
             </button>
           </div>
 
-          {finishedLevels.length === 0 ? (
+          {totalFinishedCount === 0 ? (
             <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-900/30 p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-sm font-medium text-zinc-200">
                   No finished questions yet
                 </div>
                 <p className="text-xs text-zinc-400">
-                  Solve a level in the Maze workspace to save your code and
-                  track your progress here.
+                  Solve a level in the Maze or Turtle workspace to save your
+                  code and track your progress here.
                 </p>
               </div>
-              <Link
-                to="/maze/1"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors shrink-0"
-              >
-                <span>Start Maze Level 01</span>
-                <ArrowUpRight className="size-3.5" />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <Link
+                  to="/maze/1"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors"
+                >
+                  <span>Start Maze Level 01</span>
+                  <ArrowUpRight className="size-3.5" />
+                </Link>
+                <Link
+                  to="/turtle/1"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-100 text-xs font-semibold transition-colors"
+                >
+                  <span>Start Turtle Level 01</span>
+                  <ArrowUpRight className="size-3.5" />
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {finishedLevels.map((item) => (
+              {finishedMazeLevels.map((item) => (
                 <div
-                  key={item.level}
+                  key={`maze-${item.level}`}
                   className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2.5">
@@ -511,6 +536,45 @@ export const Hero: React.FC = () => {
 
                   <Link
                     to={`/maze/${item.level}`}
+                    className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-200 text-xs font-medium transition-colors"
+                  >
+                    <span>Review Solution</span>
+                    <ArrowUpRight className="size-3.5" />
+                  </Link>
+                </div>
+              ))}
+
+              {finishedTurtleLevels.map((item) => (
+                <div
+                  key={`turtle-${item.level}`}
+                  className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 text-zinc-200">
+                        Turtle L{String(item.level).padStart(2, "0")}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400">
+                        <CheckCircle2 className="size-3.5" />
+                        Solved
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+                      <span>{item.accuracy ?? 100}% match</span>
+                      <span className="text-zinc-700">·</span>
+                      <span>{item.blockCount ?? 0} blocks</span>
+                    </div>
+
+                    {item.code && (
+                      <pre className="rounded-md bg-zinc-950 border border-zinc-800/80 p-2.5 text-[10px] font-mono text-zinc-300 overflow-x-auto max-h-24 leading-relaxed">
+                        <code>{item.code}</code>
+                      </pre>
+                    )}
+                  </div>
+
+                  <Link
+                    to={`/turtle/${item.level}`}
                     className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-zinc-800 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-200 text-xs font-medium transition-colors"
                   >
                     <span>Review Solution</span>
