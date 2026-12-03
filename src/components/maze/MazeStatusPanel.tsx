@@ -1,6 +1,12 @@
 import React from "react";
 import mazeAvatar from "@/assets/maze/ava.svg";
-import { AlertTriangle, CheckCircle2, ChevronRight, Flag } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronRight,
+  Flag,
+  HelpCircle,
+} from "lucide-react";
 
 interface MazeStatusPanelProps {
   levelIndex: number;
@@ -9,7 +15,11 @@ interface MazeStatusPanelProps {
   isRunning: boolean;
   steps: number;
   blockCount: number;
+  maxBlocks: number | null;
+  hint: string;
+  showHint: boolean;
   errorMsg: string | null;
+  onToggleHint: () => void;
   onNextLevel: () => void;
 }
 
@@ -20,7 +30,11 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
   isRunning,
   steps,
   blockCount,
+  maxBlocks,
+  hint,
+  showHint,
   errorMsg,
+  onToggleHint,
   onNextLevel,
 }) => {
   return (
@@ -61,6 +75,32 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
           <span>{errorMsg}</span>
         </div>
       )}
+
+      {/* Level Hint & Block Budget Card */}
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3 space-y-2 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[11px] text-zinc-400">
+            {maxBlocks !== null
+              ? `Block limit: max ${maxBlocks} blocks`
+              : "No block limit (sequential practice)"}
+          </span>
+
+          <button
+            type="button"
+            onClick={onToggleHint}
+            className="inline-flex items-center gap-1.5 text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded px-1.5 py-0.5"
+          >
+            <HelpCircle className="size-3.5" aria-hidden="true" />
+            <span>{showHint ? "Hide Hint" : "Show Hint"}</span>
+          </button>
+        </div>
+
+        {showHint && (
+          <p className="text-zinc-300 leading-relaxed pt-1 border-t border-zinc-800/80">
+            {hint}
+          </p>
+        )}
+      </div>
 
       {/* Compact Tile Legend */}
       <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[11px] text-zinc-400">

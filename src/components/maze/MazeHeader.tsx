@@ -4,6 +4,8 @@ import { Map as MapIcon } from "lucide-react";
 interface MazeHeaderProps {
   levelIndex: number;
   totalLevels: number;
+  title: string;
+  description: string;
   completedLevels: Set<number>;
   onSelectLevel: (idx: number) => void;
 }
@@ -11,6 +13,8 @@ interface MazeHeaderProps {
 export const MazeHeader: React.FC<MazeHeaderProps> = ({
   levelIndex,
   totalLevels,
+  title,
+  description,
   completedLevels,
   onSelectLevel,
 }) => {
@@ -27,13 +31,10 @@ export const MazeHeader: React.FC<MazeHeaderProps> = ({
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-          Maze Blockly Challenge
+          Maze Blockly Challenge: {title}
         </h1>
 
-        <p className="text-sm text-zinc-400 max-w-xl">
-          Arrange logic blocks in the workspace to guide the agent from the
-          start tile to the goal flag.
-        </p>
+        <p className="text-sm text-zinc-400 max-w-xl">{description}</p>
       </div>
 
       {/* Level Selector Pills */}

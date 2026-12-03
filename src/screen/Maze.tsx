@@ -18,7 +18,7 @@ import {
   type Direction,
   type Position,
 } from "@/lib/maze/helper";
-import { map as mazeMaps } from "@/lib/maze/map";
+import { MAZE_LEVELS, map as mazeMaps } from "@/lib/maze/map";
 import {
   getFinishedMazeLevels,
   loadMazeLevelProgress,
@@ -37,7 +37,8 @@ const MazeScreen: React.FC = () => {
       ? parsedLevel - 1
       : 0;
 
-  const currentGrid = mazeMaps[levelIndex];
+  const currentLevel = MAZE_LEVELS[levelIndex];
+  const currentGrid = currentLevel.grid;
   const startPos = useMemo(() => findCell(currentGrid, 2), [currentGrid]);
   const goalPos = useMemo(() => findCell(currentGrid, 3), [currentGrid]);
 
@@ -51,6 +52,7 @@ const MazeScreen: React.FC = () => {
   );
   const [isRunning, setIsRunning] = useState(false);
   const [wallBump, setWallBump] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [blockCount, setBlockCount] = useState<number>(
     () => loadMazeLevelProgress(levelIndex + 1)?.blockCount ?? 0,
@@ -69,6 +71,7 @@ const MazeScreen: React.FC = () => {
     setVisited(new Set([`${startPos.row},${startPos.col}`]));
     setIsRunning(false);
     setWallBump(false);
+    setShowHint(false);
     setErrorMsg(null);
     setBlockCount(loadMazeLevelProgress(levelIndex + 1)?.blockCount ?? 0);
   }
@@ -129,6 +132,17 @@ const MazeScreen: React.FC = () => {
     if (!code) {
       setErrorMsg(
         "Workspace is empty. Drag blocks from the toolbox to build a solution.",
+      );
+      return;
+    }
+
+    const currentCount = editor.getBlockCount();
+    if (
+      currentLevel.maxBlocks !== null &&
+      currentCount > currentLevel.maxBlocks
+    ) {
+      setErrorMsg(
+        `This level allows at most ${currentLevel.maxBlocks} blocks (currently ${currentCount}). Remove extra blocks and use "repeat until goal".`,
       );
       return;
     }
@@ -215,7 +229,9 @@ const MazeScreen: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-6">
         <MazeHeader
           levelIndex={levelIndex}
-          totalLevels={mazeMaps.length}
+          totalLevels={MAZE_LEVELS.length}
+          title={currentLevel.title}
+          description={currentLevel.description}
           completedLevels={completedLevels}
           onSelectLevel={handleSelectLevel}
         />
@@ -240,18 +256,23 @@ const MazeScreen: React.FC = () => {
 
             <MazeStatusPanel
               levelIndex={levelIndex}
-              hasNextLevel={levelIndex < mazeMaps.length - 1}
+              hasNextLevel={levelIndex < MAZE_LEVELS.length - 1}
               isGoalReached={isGoalReached}
               isRunning={isRunning}
               steps={steps}
               blockCount={blockCount}
+              maxBlocks={currentLevel.maxBlocks}
+              hint={currentLevel.hint}
+              showHint={showHint}
               errorMsg={errorMsg}
+              onToggleHint={() => setShowHint((prev) => !prev)}
               onNextLevel={() => handleSelectLevel(levelIndex + 1)}
             />
           </div>
 
           <MazeEditor
             level={levelIndex + 1}
+            maxBlocks={currentLevel.maxBlocks}
             blockCount={blockCount}
             onBlockCountChange={setBlockCount}
             onClear={handleClearWorkspace}

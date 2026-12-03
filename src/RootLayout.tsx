@@ -4,7 +4,6 @@ const RootLayout = () => {
   const links = [
     { name: "Home", url: "/" },
     { name: "Catalog", url: "/catalog" },
-    { name: "About", url: "/about" },
     { name: "Playground", url: "/playground" },
   ];
 
@@ -22,8 +21,8 @@ const RootLayout = () => {
             <span className="relative inline-flex rounded-full size-2.5 bg-emerald-500"></span>
           </span>
           <span>Blocks</span>
-          <span className="text-zinc-600 font-mono text-xs font-normal">
-            / runtime
+          <span className="text-zinc-600 font-mono text-xs font-normal hidden md:block">
+            / saturday-code
           </span>
         </Link>
         <div className="flex items-center gap-6 text-sm font-medium text-zinc-400">

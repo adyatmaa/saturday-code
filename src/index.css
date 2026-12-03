@@ -131,3 +131,32 @@
     display: none;
   }
 }
+
+@keyframes conveyor-scroll {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 24px 0;
+  }
+}
+
+.conveyor-belt-treads {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(113, 113, 122, 0.35) 0px,
+    rgba(113, 113, 122, 0.35) 4px,
+    transparent 4px,
+    transparent 24px
+  );
+}
+
+.conveyor-belt-running {
+  animation: conveyor-scroll 0.65s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conveyor-belt-running {
+    animation: none;
+  }
+}

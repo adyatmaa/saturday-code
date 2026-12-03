@@ -1,9 +1,9 @@
 import RootLayout from "@/RootLayout";
-import { About } from "@/screen/About";
 import { Catalog } from "@/screen/Catalog";
 import { Hero } from "@/screen/Hero";
 import MazeScreen from "@/screen/Maze";
 import Playground from "@/screen/Playground";
+import SorterScreen from "@/screen/Sorter";
 import TurtleScreen from "@/screen/Turtle";
 import { createBrowserRouter } from "react-router-dom";
 
@@ -15,10 +15,6 @@ export const router = createBrowserRouter([
       {
         index: true,
         Component: Hero,
-      },
-      {
-        path: "/about",
-        Component: About,
       },
       {
         path: "/catalog",
@@ -35,6 +31,10 @@ export const router = createBrowserRouter([
       {
         path: "/turtle/:level?",
         Component: TurtleScreen,
+      },
+      {
+        path: "/sorter/:level?",
+        Component: SorterScreen,
       },
     ],
   },

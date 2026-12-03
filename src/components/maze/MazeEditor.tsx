@@ -21,6 +21,7 @@ export interface MazeEditorHandle {
 
 interface MazeEditorProps {
   level: number;
+  maxBlocks: number | null;
   blockCount: number;
   onBlockCountChange: (count: number) => void;
   onClear: () => void;
@@ -48,6 +49,7 @@ const loadWorkspaceForLevel = (
 
 export const MazeEditor: React.FC<MazeEditorProps> = ({
   level,
+  maxBlocks,
   blockCount,
   onBlockCountChange,
   onClear,
@@ -56,6 +58,7 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
   const blocklyDivRef = useRef<HTMLDivElement | null>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const levelRef = useRef<number>(level);
+  const maxBlocksRef = useRef<number | null>(maxBlocks);
   const onBlockCountChangeRef = useRef(onBlockCountChange);
   const isLoadingWorkspaceRef = useRef<boolean>(false);
 
@@ -98,6 +101,7 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
       theme: MAZE_DARK_THEME,
       renderer: "zelos",
       trashcan: true,
+      maxBlocks: maxBlocksRef.current ?? Infinity,
       grid: {
         spacing: 20,
         length: 2,
@@ -120,11 +124,14 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
     });
 
     workspaceRef.current = workspace;
+    workspace.options.maxBlocks = Infinity;
     loadWorkspaceForLevel(
       workspace,
       levelRef.current,
       isLoadingWorkspaceRef,
     );
+    workspace.options.maxBlocks = maxBlocksRef.current ?? Infinity;
+    workspace.updateToolbox(MAZE_TOOLBOX);
 
     const handleWorkspaceChange = (event: Blockly.Events.Abstract) => {
       const count = workspace.getAllBlocks(false).length;
@@ -152,34 +159,57 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
     };
   }, []);
 
-  // Load saved workspace when switching levels
+  // Load saved workspace and enforce level block limit when switching levels
   useEffect(() => {
     levelRef.current = level;
-    if (workspaceRef.current) {
-      loadWorkspaceForLevel(
-        workspaceRef.current,
-        level,
-        isLoadingWorkspaceRef,
-      );
+    maxBlocksRef.current = maxBlocks;
+    const workspace = workspaceRef.current;
+    if (workspace) {
+      workspace.options.maxBlocks = Infinity;
+      loadWorkspaceForLevel(workspace, level, isLoadingWorkspaceRef);
+      workspace.options.maxBlocks = maxBlocks ?? Infinity;
+      workspace.updateToolbox(MAZE_TOOLBOX);
     }
-  }, [level]);
+  }, [level, maxBlocks]);
+
+  const isOverLimit = maxBlocks !== null && blockCount > maxBlocks;
+  const isAtLimit = maxBlocks !== null && blockCount === maxBlocks;
 
   return (
     <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden flex flex-col min-h-[520px]">
-      <div className="px-4 py-3 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between text-xs font-mono">
-        <div className="flex items-center gap-2 text-zinc-300">
-          <Blocks className="size-3.5 text-emerald-400" />
-          <span>maze_solution.blocks</span>
+      <div className="px-4 py-3 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono">
+        <div className="flex items-center gap-2 text-zinc-300 min-w-0">
+          <Blocks className="size-3.5 text-emerald-400 shrink-0" />
+          <span className="truncate">maze_solution.blocks</span>
           <span className="text-zinc-600">|</span>
-          <span className="text-zinc-400">
-            {blockCount} {blockCount === 1 ? "block" : "blocks"}
-          </span>
+          {maxBlocks !== null ? (
+            <div className="flex items-center gap-2">
+              <span
+                className={
+                  isOverLimit
+                    ? "text-amber-300 font-semibold"
+                    : isAtLimit
+                      ? "text-emerald-400 font-semibold"
+                      : "text-zinc-300"
+                }
+              >
+                {blockCount} / {maxBlocks} blocks
+              </span>
+              <span className="hidden sm:inline-block px-1.5 py-0.5 rounded bg-zinc-800 border border-zinc-700/70 text-[10px] text-zinc-300">
+                {Math.max(0, maxBlocks - blockCount)} left
+              </span>
+            </div>
+          ) : (
+            <span className="text-zinc-400">
+              {blockCount} {blockCount === 1 ? "block" : "blocks"}
+            </span>
+          )}
         </div>
 
         <button
           type="button"
           onClick={onClear}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer shrink-0"
         >
           <Trash2 className="size-3" />
           <span>Clear</span>
