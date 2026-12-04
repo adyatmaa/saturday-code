@@ -2,13 +2,6 @@ import React, { useState, useMemo } from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import {
   Search,
-  GitBranch,
-  Binary,
-  Layers,
-  Database,
-  SlidersHorizontal,
-  Cpu,
-  Terminal,
   ArrowUpRight,
   Clock,
   Code2,
@@ -18,174 +11,14 @@ import {
   Lock,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-
-type TrackCategory =
-  | "All"
-  | "Core Logic"
-  | "Data Structures"
-  | "Algorithms"
-  | "Systems";
-type Difficulty = "All" | "Beginner" | "Intermediate" | "Advanced";
-
-interface Track {
-  id: string;
-  code: string;
-  title: string;
-  category: "Core Logic" | "Data Structures" | "Algorithms" | "Systems";
-  description: string;
-  exercisesCount: number;
-  estimatedHours: string;
-  difficulty: "Beginner" | "Intermediate" | "Advanced";
-  runtime: string;
-  icon: React.ComponentType<{ className?: string }>;
-  topics: string[];
-  completedCount?: number;
-  accessiblity: boolean;
-  url?: string;
-}
-
-const TRACKS: Track[] = [
-  {
-    id: "core-logic",
-    code: "LOG-101",
-    title: "Maze",
-    category: "Core Logic",
-    description:
-      "Truth tables, conditional guards, short-circuit evaluation, and pattern-matching control flow.",
-    exercisesCount: 16,
-    estimatedHours: "2.5h",
-    difficulty: "Beginner",
-    runtime: "TypeScript 5.x",
-    icon: GitBranch,
-    topics: ["Conditionals", "Guard Clauses", "Pattern Matching"],
-    completedCount: 16,
-    accessiblity: true,
-    url: "/maze",
-  },
-  {
-    id: "primitive-data",
-    code: "DAT-102",
-    title: "Turtle",
-    category: "Core Logic",
-    description:
-      "Stack vs. heap allocation, immutable primitives, floating-point precision, and bitwise manipulation.",
-    exercisesCount: 14,
-    estimatedHours: "2.0h",
-    difficulty: "Beginner",
-    runtime: "TypeScript / WASM",
-    icon: Binary,
-    topics: ["Memory Layout", "Bitwise Ops", "IEEE-754 Floats"],
-    completedCount: 8,
-    accessiblity: true,
-    url: "/turtle",
-  },
-  {
-    id: "conveyor-sorter",
-    code: "CON-103",
-    title: "Conveyor Sorter",
-    category: "Core Logic",
-    description:
-      "Route package batches using if, else if, numeric comparisons, and compound AND/OR/NOT conditions.",
-    exercisesCount: 15,
-    estimatedHours: "2.0h",
-    difficulty: "Beginner",
-    runtime: "Blockly / JS",
-    icon: SlidersHorizontal,
-    topics: ["If / Else If", "Comparisons", "AND / OR / NOT"],
-    accessiblity: true,
-    url: "/sorter",
-  },
-  {
-    id: "arrays-buffers",
-    code: "ARR-201",
-    title: "Maze (Text-Code)",
-    category: "Data Structures",
-    description:
-      "In-place partition techniques, sliding-window buffers, dynamic array growth, and cache locality.",
-    exercisesCount: 20,
-    estimatedHours: "3.5h",
-    difficulty: "Intermediate",
-    runtime: "TypeScript",
-    icon: Layers,
-    topics: ["Sliding Window", "In-place Mutation", "Ring Buffers"],
-    accessiblity: false,
-  },
-  {
-    id: "hash-tables",
-    code: "MAP-202",
-    title: "Turtle (Text-Code)",
-    category: "Data Structures",
-    description:
-      "Collision mitigation, Robin Hood hashing schemes, amortized insertion models, and LRU eviction.",
-    exercisesCount: 18,
-    estimatedHours: "3.0h",
-    difficulty: "Intermediate",
-    runtime: "TypeScript",
-    icon: Database,
-    topics: ["Collision Resolution", "LRU Eviction", "Hash Functions"],
-    accessiblity: false,
-  },
-  {
-    id: "divide-conquer",
-    code: "SRT-204",
-    title: "Divide & Conquer Algorithms",
-    category: "Algorithms",
-    description:
-      "QuickSelect partition, stable merge procedures, binary search invariants, and algorithmic lower bounds.",
-    exercisesCount: 16,
-    estimatedHours: "3.0h",
-    difficulty: "Intermediate",
-    runtime: "TypeScript",
-    icon: SlidersHorizontal,
-    topics: ["QuickSelect", "Invariants", "Merge Strategy"],
-    accessiblity: false,
-  },
-  {
-    id: "concurrency",
-    code: "ASY-301",
-    title: "Concurrency & Event Loops",
-    category: "Systems",
-    description:
-      "Microtask queues, race hazard identification, non-blocking asynchronous locks, and backpressure.",
-    exercisesCount: 18,
-    estimatedHours: "4.0h",
-    difficulty: "Advanced",
-    runtime: "Async WASM",
-    icon: Cpu,
-    topics: ["Microtask Loop", "Mutex Locking", "Backpressure"],
-    accessiblity: false,
-  },
-  {
-    id: "state-machines",
-    code: "AUT-302",
-    title: "State Machines & Parsers",
-    category: "Systems",
-    description:
-      "Deterministic finite automata, streaming tokenizers, recursive descent syntax trees, and stack machines.",
-    exercisesCount: 24,
-    estimatedHours: "5.0h",
-    difficulty: "Advanced",
-    runtime: "TypeScript / WASM",
-    icon: Terminal,
-    topics: ["DFA Invariants", "AST Parsing", "Tokenizers"],
-    accessiblity: false,
-  },
-];
-
-const CATEGORIES: TrackCategory[] = [
-  "All",
-  "Core Logic",
-  "Data Structures",
-  "Algorithms",
-  "Systems",
-];
-
-const DIFFICULTIES: Difficulty[] = [
-  "All",
-  "Beginner",
-  "Intermediate",
-  "Advanced",
-];
+import {
+  CATEGORIES,
+  DIFFICULTIES,
+  TRACKS,
+  type Difficulty,
+  type Track,
+  type TrackCategory,
+} from "@/lib/utils";
 
 export const Catalog: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -202,6 +35,7 @@ export const Catalog: React.FC = () => {
         track.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         track.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
         track.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        track.context.toLowerCase().includes(searchQuery.toLowerCase()) ||
         track.topics.some((t) =>
           t.toLowerCase().includes(searchQuery.toLowerCase()),
         );
@@ -579,16 +413,28 @@ export const Catalog: React.FC = () => {
                       </div>
 
                       <Dialog.Close
+                        type="button"
                         aria-label="Close dialog"
-                        className="p-1 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-center rounded-md text-zinc-300 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                       >
-                        <X className="size-4" />
+                        <X className="size-4" aria-hidden="true" />
                       </Dialog.Close>
                     </div>
 
                     <Dialog.Description className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
                       {selectedTrack.description}
                     </Dialog.Description>
+
+                    {selectedTrack.context && (
+                      <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/5 p-3.5 space-y-1">
+                        <div className="text-xs font-mono font-semibold text-emerald-400">
+                          Your mission
+                        </div>
+                        <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                          {selectedTrack.context}
+                        </p>
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-3 gap-3 p-3 rounded-lg bg-zinc-950/70 border border-zinc-800 font-mono text-xs">
                       <div>
@@ -635,15 +481,18 @@ export const Catalog: React.FC = () => {
                     </div>
 
                     <div className="pt-3 border-t border-zinc-800 flex items-center justify-end gap-3">
-                      <Dialog.Close className="px-4 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition-colors cursor-pointer">
+                      <Dialog.Close
+                        type="button"
+                        className="min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                      >
                         Close
                       </Dialog.Close>
                       <Link
                         to={selectedTrack.url!}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
+                        className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                       >
-                        <span>Launch Workspace</span>
-                        <ArrowUpRight className="size-3.5" />
+                        <span>Open {selectedTrack.title}</span>
+                        <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </Link>
                       {/* <button
                         type="button"

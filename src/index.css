@@ -130,6 +130,10 @@
   svg[display="none"] {
     display: none;
   }
+  .injectionDiv {
+    isolation: isolate;
+    z-index: 0;
+  }
 }
 
 @keyframes conveyor-scroll {
