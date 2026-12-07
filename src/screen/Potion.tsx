@@ -116,7 +116,7 @@ const PotionScreen: React.FC = () => {
   }, [levelIndex]);
 
   const handleSelectLevel = (idx: number) => {
-    navigate(`/potion/${idx + 1}`);
+    navigate(`/catalog/potion/${idx + 1}`);
   };
 
   const handleClearWorkspace = () => {

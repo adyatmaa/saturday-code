@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  BEAKER_PALETTES,
   type PotionOrderResult,
   type PotionStepEvent,
 } from "@/lib/potion/helper";
@@ -13,13 +14,16 @@ import {
   Beaker,
   Check,
   Droplets,
-  FlaskConical,
   Gauge,
   Play,
   RotateCcw,
   Square,
   X,
 } from "lucide-react";
+import {
+  BeakerGlassSvg,
+  TargetFlaskSvg,
+} from "./PotionGlassware";
 
 const SPEED_LABELS: Record<number, string> = {
   1: "Slow",
@@ -28,39 +32,6 @@ const SPEED_LABELS: Record<number, string> = {
   4: "Fast",
   5: "Instant",
 };
-
-const BEAKER_PALETTE = [
-  {
-    border: "border-emerald-500/45",
-    iconBox: "bg-emerald-500/15 border-emerald-400/50 text-emerald-300",
-    fill: "bg-emerald-500",
-    badge: "bg-emerald-500/15 border-emerald-400/50 text-emerald-200",
-  },
-  {
-    border: "border-sky-500/45",
-    iconBox: "bg-sky-500/15 border-sky-400/50 text-sky-300",
-    fill: "bg-sky-400",
-    badge: "bg-sky-500/15 border-sky-400/50 text-sky-200",
-  },
-  {
-    border: "border-amber-500/45",
-    iconBox: "bg-amber-500/15 border-amber-400/50 text-amber-300",
-    fill: "bg-amber-400",
-    badge: "bg-amber-500/15 border-amber-400/50 text-amber-200",
-  },
-  {
-    border: "border-violet-500/45",
-    iconBox: "bg-violet-500/15 border-violet-400/50 text-violet-300",
-    fill: "bg-violet-400",
-    badge: "bg-violet-500/15 border-violet-400/50 text-violet-200",
-  },
-  {
-    border: "border-rose-500/45",
-    iconBox: "bg-rose-500/15 border-rose-400/50 text-rose-300",
-    fill: "bg-rose-400",
-    badge: "bg-rose-500/15 border-rose-400/50 text-rose-200",
-  },
-];
 
 const DISPENSER_LABELS: Record<PotionDispenserId, string> = {
   A: "Dispenser A",
@@ -72,7 +43,14 @@ const FLASK_LABELS: Record<PotionFlaskId, string> = {
   B: "Flask B",
 };
 
-const formatStepActionTag = (event: PotionStepEvent): string | null => {
+const formatStepActionTag = (
+  event: PotionStepEvent,
+  varName: string,
+): string | null => {
+  if (event.action === "pour" && event.sourceVar === varName) {
+    return `POURING -> ${event.flask ?? "A"}`;
+  }
+  if (event.varName !== varName) return null;
   if (event.action === "set") return "SET";
   if (event.action === "overwrite") {
     return `${event.prevValue ?? 0} -> ${event.nextValue ?? 0}`;
@@ -83,6 +61,50 @@ const formatStepActionTag = (event: PotionStepEvent): string | null => {
   }
   if (event.action === "read") return "READ";
   return null;
+};
+
+const buildLabNarration = (
+  lastEvent: PotionStepEvent | null,
+  isRunning: boolean,
+  statusLabel: string,
+  requiredFlasks: PotionFlaskId[],
+): string => {
+  if (lastEvent) {
+    if (lastEvent.action === "set" && lastEvent.varName) {
+      return `Stored ${lastEvent.nextValue ?? 0} ml inside '${lastEvent.varName}' beaker.`;
+    }
+    if (lastEvent.action === "overwrite" && lastEvent.varName) {
+      return `Refilled '${lastEvent.varName}' beaker: ${lastEvent.prevValue ?? 0} ml -> ${lastEvent.nextValue ?? 0} ml.`;
+    }
+    if (lastEvent.action === "change" && lastEvent.varName) {
+      const delta = lastEvent.delta ?? 0;
+      const sign = delta >= 0 ? "+" : "";
+      return `Updated '${lastEvent.varName}' beaker by ${sign}${delta} ml (now ${lastEvent.nextValue ?? 0} ml).`;
+    }
+    if (lastEvent.action === "read" && lastEvent.varName) {
+      return `Measuring '${lastEvent.varName}' beaker (${lastEvent.nextValue ?? 0} ml)...`;
+    }
+    if (lastEvent.action === "pour" && lastEvent.flask) {
+      if (lastEvent.sourceVar) {
+        return `Pouring ${lastEvent.amount ?? 0} ml from '${lastEvent.sourceVar}' beaker into ${FLASK_LABELS[lastEvent.flask]}...`;
+      }
+      return `Pouring ${lastEvent.amount ?? 0} ml into ${FLASK_LABELS[lastEvent.flask]}...`;
+    }
+  }
+
+  if (statusLabel === "Passed") {
+    return "Every target flask reached its dashed goal line cleanly!";
+  }
+  if (statusLabel === "Check Brew") {
+    return "Compare each flask's liquid height with its yellow dashed goal line.";
+  }
+  if (isRunning) {
+    return "Mixing order...";
+  }
+
+  const flaskList =
+    requiredFlasks.length === 2 ? "Flask A and Flask B" : "Flask A";
+  return `Goal: Store numbers inside your variable beaker, then pour them into ${flaskList} to hit the dashed target line.`;
 };
 
 interface PotionViewportProps {
@@ -136,6 +158,11 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
     if (!allVariableNames.includes(name)) allVariableNames.push(name);
   }
 
+  const maxBeakerScale = Math.max(
+    100,
+    ...Object.values(variableValues).map((v) => (Number.isFinite(v) ? v : 0)),
+  );
+
   const completedCount = orderResults.length;
   const statusLabel = isRunning
     ? "Mixing"
@@ -144,6 +171,22 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
       : completedCount > 0
         ? "Check Brew"
         : "Ready";
+
+  const narration = buildLabNarration(
+    lastEvent,
+    isRunning,
+    statusLabel,
+    level.requiredFlasks,
+  );
+
+  const sourceVarIdx =
+    lastEvent?.action === "pour" && lastEvent.sourceVar
+      ? allVariableNames.indexOf(lastEvent.sourceVar)
+      : -1;
+  const pourStreamHex =
+    sourceVarIdx >= 0
+      ? BEAKER_PALETTES[sourceVarIdx % BEAKER_PALETTES.length].hex
+      : "#10b981";
 
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden flex flex-col">
@@ -287,7 +330,7 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
           </div>
         )}
 
-        {/* Active Customer Order + Dispenser Inputs */}
+        {/* Active Customer Order + Live Step Narration */}
         <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
             <span className="text-zinc-200 font-semibold">
@@ -297,7 +340,7 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
           </div>
 
           {level.activeDispensers.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2">
               {level.activeDispensers.map((slot) => (
                 <div
                   key={slot}
@@ -315,12 +358,16 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
               ))}
             </div>
           )}
+
+          <p className="text-xs text-zinc-200 bg-zinc-950/75 border border-zinc-800 rounded-md px-3 py-2 leading-relaxed">
+            {narration}
+          </p>
         </div>
 
-        {/* Variable Beakers Grid */}
+        {/* Variable Beakers Grid (Animated Glassware) */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
-            <span>Your Variable Beakers</span>
+            <span>1. Your Variable Beakers (Hold Ingredients)</span>
             <span>
               {allVariableNames.length}{" "}
               {allVariableNames.length === 1 ? "beaker" : "beakers"}
@@ -328,71 +375,79 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
           </div>
 
           {allVariableNames.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-zinc-700 bg-zinc-900/40 px-4 py-6 text-center text-xs text-zinc-300">
-              No variable beakers yet. Click{" "}
-              <span className="font-mono font-semibold text-emerald-300">
-                + New Variable
-              </span>{" "}
-              above the blocks to name your first beaker.
+            <div className="rounded-lg border border-dashed border-zinc-700 bg-zinc-900/40 px-4 py-5 flex flex-col items-center gap-2 text-center text-xs text-zinc-300">
+              <div className="size-10 rounded-lg border border-zinc-700 bg-zinc-900 flex items-center justify-center text-zinc-300">
+                <Beaker className="size-5" aria-hidden="true" />
+              </div>
+              <p className="max-w-xs leading-relaxed">
+                No variable beakers yet. Click{" "}
+                <span className="font-mono font-semibold text-emerald-300">
+                  + New Variable
+                </span>{" "}
+                above the blocks to put your first glass beaker on the bench.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {allVariableNames.map((varName, idx) => {
-                const palette = BEAKER_PALETTE[idx % BEAKER_PALETTE.length];
+                const palette = BEAKER_PALETTES[idx % BEAKER_PALETTES.length];
                 const hasValue = Object.prototype.hasOwnProperty.call(
                   variableValues,
                   varName,
                 );
                 const val = hasValue ? variableValues[varName] : null;
-                const fillPct =
-                  val === null ? 0 : Math.max(0, Math.min(100, val));
-                const isActiveTarget =
-                  lastEvent?.varName === varName && lastEvent.action !== "pour";
-                const actionTag = isActiveTarget
-                  ? formatStepActionTag(lastEvent)
+                const isPouringSource =
+                  isRunning &&
+                  lastEvent?.action === "pour" &&
+                  lastEvent.sourceVar === varName;
+                const isUpdating =
+                  isRunning &&
+                  lastEvent?.varName === varName &&
+                  lastEvent.action !== "pour";
+                const actionTag = lastEvent
+                  ? formatStepActionTag(lastEvent, varName)
                   : null;
 
                 return (
                   <div
                     key={varName}
-                    className={`rounded-xl border p-3.5 bg-zinc-900/75 space-y-2.5 transition-colors motion-reduce:transition-none ${
-                      isActiveTarget ? palette.border : "border-zinc-800"
+                    className={`rounded-xl border p-3.5 bg-zinc-900/75 flex items-center gap-3 transition-colors motion-reduce:transition-none ${
+                      isUpdating || isPouringSource
+                        ? palette.border
+                        : "border-zinc-800"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div
-                          className={`size-8 rounded-lg border flex items-center justify-center shrink-0 ${palette.iconBox}`}
+                    <BeakerGlassSvg
+                      value={val}
+                      maxScale={maxBeakerScale}
+                      fillHex={palette.hex}
+                      surfaceHex={palette.surfaceHex}
+                      isUpdating={isUpdating}
+                      isPouring={isPouringSource}
+                      label={varName}
+                    />
+
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div>
+                        <span className="font-mono text-xs font-semibold text-zinc-100 truncate block">
+                          {varName}
+                        </span>
+                        <span
+                          className={`font-mono text-sm font-bold block ${
+                            val === null ? "text-zinc-300" : palette.text
+                          }`}
                         >
-                          <Beaker className="size-4" aria-hidden="true" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="font-mono text-xs font-semibold text-zinc-100 truncate block">
-                            {varName}
-                          </span>
-                          <span className="font-mono text-[11px] text-zinc-300">
-                            {val === null ? "-- ml" : `${val} ml`}
-                          </span>
-                        </div>
+                          {val === null ? "Empty (-- ml)" : `${val} ml`}
+                        </span>
                       </div>
 
                       {actionTag && (
                         <span
-                          className={`px-1.5 py-0.5 rounded border font-mono text-[10px] font-semibold shrink-0 ${palette.badge}`}
+                          className={`inline-block px-1.5 py-0.5 rounded border font-mono text-[10px] font-semibold ${palette.badge}`}
                         >
                           {actionTag}
                         </span>
                       )}
-                    </div>
-
-                    <div
-                      className="h-2.5 w-full rounded-full bg-zinc-950 border border-zinc-800 overflow-hidden"
-                      aria-label={`${varName} level`}
-                    >
-                      <div
-                        style={{ width: `${fillPct}%` }}
-                        className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${palette.fill}`}
-                      />
                     </div>
                   </div>
                 );
@@ -401,13 +456,14 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
           )}
         </div>
 
-        {/* Target Order Flasks */}
+        {/* Target Order Flasks (Animated Pouring Stream + Dashed Target Line) */}
         <div className="space-y-2">
-          <div className="text-[11px] font-mono text-zinc-300">
-            Target Order Flasks
+          <div className="flex items-center justify-between text-[11px] font-mono text-zinc-300">
+            <span>2. Target Order Flasks (Pour to Goal Line)</span>
+            <span className="text-amber-300">Dashed line = Target</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {level.requiredFlasks.map((flaskId) => {
               const targetMl = activeOrder.expectedFlasks[flaskId] ?? 0;
               const pouredMl = pouredFlasks[flaskId];
@@ -418,17 +474,38 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
               const hasPoured = pouredMl !== undefined;
               const matchesTarget =
                 hasPoured && Math.abs(pouredMl - targetMl) <= 0.001;
-              const fillPct = hasPoured
-                ? Math.max(0, Math.min(100, pouredMl))
-                : 0;
+              const hasMismatch = hasPoured && !matchesTarget && !isRunning;
+
+              const statusBadge = isPouringHere ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-sky-400/55 bg-sky-500/15 text-sky-200 font-mono text-[11px]">
+                  <Droplets className="size-3" aria-hidden="true" />
+                  <span>Pouring...</span>
+                </span>
+              ) : matchesTarget ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-400/55 bg-emerald-500/15 text-emerald-200 font-mono text-[11px]">
+                  <Check className="size-3" aria-hidden="true" />
+                  <span>Matched</span>
+                </span>
+              ) : hasMismatch ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-rose-400/55 bg-rose-500/15 text-rose-200 font-mono text-[11px]">
+                  <X className="size-3" aria-hidden="true" />
+                  <span>
+                    {(pouredMl ?? 0) < targetMl ? "Too Low" : "Too High"}
+                  </span>
+                </span>
+              ) : (
+                <span className="inline-flex items-center px-2 py-0.5 rounded border border-zinc-700 bg-zinc-950 text-zinc-300 font-mono text-[11px]">
+                  Waiting
+                </span>
+              );
 
               return (
                 <div
                   key={flaskId}
-                  className={`rounded-xl border p-4 space-y-3 transition-colors motion-reduce:transition-none ${
+                  className={`rounded-xl border p-4 flex flex-col gap-3 min-h-[225px] transition-colors motion-reduce:transition-none ${
                     matchesTarget
                       ? "border-emerald-400/70 bg-emerald-500/10"
-                      : hasPoured && !isRunning
+                      : hasMismatch
                         ? "border-rose-400/60 bg-rose-500/10"
                         : isPouringHere
                           ? "border-sky-400/70 bg-sky-500/10"
@@ -436,62 +513,43 @@ export const PotionViewport: React.FC<PotionViewportProps> = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div
-                        className={`size-9 rounded-lg border flex items-center justify-center shrink-0 ${
-                          matchesTarget
-                            ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-300"
-                            : "bg-zinc-950 border-zinc-700 text-zinc-200"
-                        }`}
-                      >
-                        <FlaskConical className="size-4" aria-hidden="true" />
-                      </div>
-                      <div>
-                        <span className="text-xs font-mono font-semibold text-zinc-100 block">
-                          {FLASK_LABELS[flaskId]}
-                        </span>
-                        <span className="text-[11px] font-mono text-zinc-300">
-                          Target: {targetMl} ml
-                        </span>
-                      </div>
-                    </div>
+                    <span className="text-xs font-mono font-semibold text-zinc-100">
+                      {FLASK_LABELS[flaskId]}
+                    </span>
+                    {statusBadge}
+                  </div>
 
-                    <div className="flex items-center gap-1.5 font-mono text-xs">
-                      <span
+                  <TargetFlaskSvg
+                    targetMl={targetMl}
+                    pouredMl={pouredMl}
+                    isPouring={isPouringHere}
+                    matchesTarget={matchesTarget}
+                    hasMismatch={hasMismatch}
+                    streamHex={pourStreamHex}
+                    sourceLabel={
+                      isPouringHere ? lastEvent?.sourceVar : undefined
+                    }
+                    flaskLabel={FLASK_LABELS[flaskId]}
+                  />
+
+                  <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono">
+                    <span className="text-zinc-300">
+                      Poured:{" "}
+                      <strong
                         className={
                           matchesTarget
-                            ? "text-emerald-300 font-semibold"
-                            : hasPoured && !isRunning
-                              ? "text-rose-200 font-semibold"
-                              : "text-zinc-200"
+                            ? "text-emerald-300"
+                            : hasMismatch
+                              ? "text-rose-200"
+                              : "text-zinc-100"
                         }
                       >
                         {hasPoured ? `${pouredMl} ml` : "0 ml"}
-                      </span>
-
-                      {matchesTarget ? (
-                        <Check
-                          className="size-4 text-emerald-400 shrink-0"
-                          aria-label="Target matched"
-                        />
-                      ) : hasPoured && !isRunning ? (
-                        <X
-                          className="size-4 text-rose-300 shrink-0"
-                          aria-label="Target mismatch"
-                        />
-                      ) : null}
-                    </div>
-                  </div>
-
-                  <div className="h-3 w-full rounded-full bg-zinc-950 border border-zinc-800 overflow-hidden">
-                    <div
-                      style={{ width: `${fillPct}%` }}
-                      className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${
-                        hasPoured && !matchesTarget && !isRunning
-                          ? "bg-rose-400"
-                          : "bg-emerald-500"
-                      }`}
-                    />
+                      </strong>
+                    </span>
+                    <span className="text-amber-300">
+                      Goal: {targetMl} ml
+                    </span>
                   </div>
                 </div>
               );

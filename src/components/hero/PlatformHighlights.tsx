@@ -61,7 +61,7 @@ export const PlatformHighlights: React.FC<PlatformHighlightsProps> = ({
               LOG-101 · Block capacity limits
             </span>
             <Link
-              to="/maze/1"
+              to="/catalog/maze/1"
               className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] px-2.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded"
             >
               <span>Try Maze</span>
@@ -96,7 +96,7 @@ export const PlatformHighlights: React.FC<PlatformHighlightsProps> = ({
               DAT-102 · Live verification
             </span>
             <Link
-              to="/turtle/1"
+              to="/catalog/turtle/1"
               className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] px-2.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded"
             >
               <span>Try Turtle</span>

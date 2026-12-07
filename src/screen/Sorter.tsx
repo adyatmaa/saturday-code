@@ -110,7 +110,7 @@ const SorterScreen: React.FC = () => {
   }, [levelIndex]);
 
   const handleSelectLevel = (idx: number) => {
-    navigate(`/sorter/${idx + 1}`);
+    navigate(`/catalog/sorter/${idx + 1}`);
   };
 
   const handleClearWorkspace = () => {

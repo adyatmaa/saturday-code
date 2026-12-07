@@ -29,7 +29,7 @@ const SHOWCASE_TABS: ShowcaseTab[] = [
     label: "Maze Logic",
     file: "maze_l04.blocks",
     ctaLabel: "Open Maze Level 01",
-    to: "/maze/1",
+    to: "/catalog/maze/1",
     icon: MapIcon,
   },
   {
@@ -37,7 +37,7 @@ const SHOWCASE_TABS: ShowcaseTab[] = [
     label: "Turtle Canvas",
     file: "turtle_l07.blocks",
     ctaLabel: "Open Turtle Level 01",
-    to: "/turtle/1",
+    to: "/catalog/turtle/1",
     icon: Compass,
   },
   {

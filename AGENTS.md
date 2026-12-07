@@ -10,7 +10,9 @@
 - `src/screen/<features>/` for the main features screen.
 
 ## Content & Feature Implementation Standards
-- **Styling:** Use Tailwind utility classes and Base UI components.
+- **Styling:** Use Tailwind utility classes.
+- **Components:** Use Base UI for the components.
 
 ## Protected Scaffolding (Strict Do Not)
 - **Do Not** use `npm` or `yarn`; always use `pnpm`.
+- **Do Not** make an own components; always use Base UI primitives.

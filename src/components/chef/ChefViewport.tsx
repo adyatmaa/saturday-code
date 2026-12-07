@@ -2,12 +2,18 @@ import React from "react";
 import {
   type ChefCallFrame,
   type ChefServedEntry,
+  type ChefStepEvent,
 } from "@/lib/chef/helper";
 import {
   CHEF_STEP_LABELS,
   type ChefLevel,
   type ChefPrepStep,
 } from "@/lib/chef/levels";
+import {
+  buildKitchenNarration,
+  getMenuAssetForOrder,
+  getVesselForLayers,
+} from "@/lib/chef/menuAssets";
 import {
   Bell,
   Check,
@@ -22,6 +28,11 @@ import {
   Utensils,
   X,
 } from "lucide-react";
+import {
+  CashRegisterSvg,
+  DishStackSvg,
+  MiniReceiptSvg,
+} from "./ChefKitchenStage";
 
 const SPEED_LABELS: Record<number, string> = {
   1: "Slow",
@@ -53,7 +64,7 @@ interface ChefViewportProps {
   servedEntries: ChefServedEntry[];
   callCount: number;
   lastReturn: { name: string; value: number } | null;
-  lastActionDetail: string | null;
+  lastEvent: ChefStepEvent | null;
   isRunning: boolean;
   hasFinishedRun: boolean;
   speed: number;
@@ -71,7 +82,7 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
   servedEntries,
   callCount,
   lastReturn,
-  lastActionDetail,
+  lastEvent,
   isRunning,
   hasFinishedRun,
   speed,
@@ -93,6 +104,53 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
       : hasFinishedRun || servedEntries.length > 0
         ? "Check Recipe"
         : "Ready";
+
+  const isServingDish = isRunning && lastEvent?.action === "serve_dish";
+  const isServingBill = isRunning && lastEvent?.action === "serve_bill";
+  const isReturning = isRunning && lastEvent?.action === "return_value";
+  const isAddingLayer = isRunning && lastEvent?.action === "add_layer";
+  const activeCookEffect =
+    isRunning &&
+    lastEvent?.action === "cook" &&
+    (lastEvent.step === "toasted" || lastEvent.step === "grilled")
+      ? lastEvent.step
+      : null;
+
+  const activeOrderIdx =
+    isServingDish || isServingBill
+      ? Math.max(0, Math.min(servedEntries.length - 1, level.orders.length - 1))
+      : !isRunning && servedEntries.length > 0
+        ? Math.min(servedEntries.length - 1, level.orders.length - 1)
+        : Math.min(servedEntries.length, level.orders.length - 1);
+
+  const activeOrder = level.orders[activeOrderIdx] ?? level.orders[0];
+  const activeMenuAsset = getMenuAssetForOrder(activeOrder);
+
+  const stageLayers = isServingDish
+    ? (servedEntries[servedEntries.length - 1]?.layers ?? [])
+    : currentPlate;
+  const stageVessel = getVesselForLayers(stageLayers, activeOrder);
+
+  const narration = buildKitchenNarration(
+    lastEvent,
+    isRunning,
+    statusLabel,
+    isBillLevel,
+  );
+
+  const activeBillEntry =
+    isServingBill || (!isRunning && servedEntries.length > 0)
+      ? servedEntries[activeOrderIdx]
+      : undefined;
+  const servedBill =
+    activeBillEntry?.kind === "bill" ? activeBillEntry.bill : undefined;
+  const targetBill = activeOrder.expectedBill;
+  const billMatchesTarget =
+    servedBill !== undefined &&
+    targetBill !== undefined &&
+    Math.abs(servedBill - targetBill) <= 0.001;
+  const billHasMismatch =
+    servedBill !== undefined && !billMatchesTarget && !isRunning;
 
   return (
     <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden flex flex-col">
@@ -166,12 +224,13 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
             {level.orders.map((ord, idx) => {
               const served = servedEntries[idx];
               const isCurrent = isRunning && idx === servedEntries.length;
+              const menuAsset = getMenuAssetForOrder(ord);
 
               return (
                 <div
                   key={ord.id}
                   title={served?.reason ?? ord.label}
-                  className={`flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-md border text-[11px] font-mono transition-colors motion-reduce:transition-none ${
+                  className={`flex flex-wrap items-center justify-between gap-2.5 px-2.5 py-2 rounded-md border text-[11px] font-mono transition-colors motion-reduce:transition-none ${
                     served
                       ? served.passed
                         ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-100"
@@ -181,28 +240,41 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
                         : "border-zinc-700/80 bg-zinc-900 text-zinc-200"
                   }`}
                 >
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-zinc-100 shrink-0">
-                        #{idx + 1}
-                      </span>
-                      <span className="text-zinc-200 font-semibold truncate">
-                        {ord.label}
-                      </span>
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="size-10 rounded-md border border-zinc-800 bg-zinc-950/80 flex items-center justify-center shrink-0">
+                      <img
+                        src={menuAsset.src}
+                        width={32}
+                        height={32}
+                        alt=""
+                        aria-hidden="true"
+                        className="size-8 object-contain"
+                      />
                     </div>
 
-                    {ord.expectedLayers && (
-                      <div className="flex flex-wrap items-center gap-1">
-                        {ord.expectedLayers.map((step, stepIdx) => (
-                          <span
-                            key={`${ord.id}-${stepIdx}`}
-                            className={`px-1.5 py-0.5 rounded border text-[10px] ${STEP_STYLES[step]}`}
-                          >
-                            {CHEF_STEP_LABELS[step]}
-                          </span>
-                        ))}
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-zinc-100 shrink-0">
+                          #{idx + 1}
+                        </span>
+                        <span className="text-zinc-200 font-semibold truncate">
+                          {ord.label}
+                        </span>
                       </div>
-                    )}
+
+                      {ord.expectedLayers && (
+                        <div className="flex flex-wrap items-center gap-1">
+                          {ord.expectedLayers.map((step, stepIdx) => (
+                            <span
+                              key={`${ord.id}-${stepIdx}`}
+                              className={`px-1.5 py-0.5 rounded border text-[10px] ${STEP_STYLES[step]}`}
+                            >
+                              {CHEF_STEP_LABELS[step]}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   {served ? (
@@ -232,8 +304,8 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
           </div>
         </div>
 
-        {/* Live Call Stack */}
-        <div className="rounded-lg border border-purple-500/35 bg-zinc-900/70 p-3.5 space-y-2">
+        {/* Live Call Stack + Narration */}
+        <div className="rounded-lg border border-purple-500/35 bg-zinc-900/70 p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-zinc-300">
             <span>Live Call Stack</span>
             {lastReturn && (
@@ -244,7 +316,7 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
           </div>
 
           {callStack.length === 0 ? (
-            <div className="text-xs font-mono text-zinc-300 py-1">
+            <div className="text-xs font-mono text-zinc-300 py-0.5">
               {isRunning ? "Running: Main routine" : "Idle: Ready to run recipes"}
             </div>
           ) : (
@@ -282,11 +354,31 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
               })}
             </div>
           )}
+
+          <p className="text-xs text-zinc-200 bg-zinc-950/75 border border-zinc-800 rounded-md px-3 py-2 leading-relaxed">
+            {narration}
+          </p>
         </div>
 
-        {/* Active Prep Station (Plate or Register) */}
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-4 space-y-3">
-          <div className="flex items-center justify-between text-xs font-mono">
+        {/* Active Prep Station (Animated SVG Dish Stack or Cash Register) */}
+        <div
+          className={`rounded-xl border p-4 space-y-3 transition-colors motion-reduce:transition-none ${
+            isBillLevel
+              ? billMatchesTarget
+                ? "border-emerald-400/60 bg-emerald-500/10"
+                : billHasMismatch
+                  ? "border-rose-400/60 bg-rose-500/10"
+                  : isReturning || isServingBill
+                    ? "border-sky-400/65 bg-sky-500/10"
+                    : "border-zinc-800 bg-zinc-900/70"
+              : activeCookEffect !== null
+                ? "border-amber-400/65 bg-amber-500/10"
+                : isServingDish
+                  ? "border-emerald-400/65 bg-emerald-500/10"
+                  : "border-zinc-800 bg-zinc-900/70"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
             <span className="inline-flex items-center gap-2 text-zinc-200 font-semibold">
               {isBillLevel ? (
                 <Bell className="size-4 text-emerald-400" aria-hidden="true" />
@@ -297,45 +389,105 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
                 />
               )}
               <span>
-                {isBillLevel ? "Cash Register Activity" : "Active Prep Plate"}
+                {isBillLevel
+                  ? "Cash Register Station"
+                  : "Active Prep Station"}
               </span>
             </span>
 
-            {lastActionDetail && (
-              <span className="text-[11px] text-emerald-300">
-                {lastActionDetail}
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-zinc-700 bg-zinc-950/80 text-[11px] text-zinc-200">
+              <img
+                src={activeMenuAsset.src}
+                width={18}
+                height={18}
+                alt=""
+                aria-hidden="true"
+                className="size-[18px] object-contain shrink-0"
+              />
+              <span className="truncate max-w-[160px]">
+                #{activeOrderIdx + 1} {activeOrder.label}
               </span>
-            )}
+            </span>
           </div>
 
           {isBillLevel ? (
-            <div className="rounded-lg border border-zinc-800 bg-zinc-950/80 px-4 py-4 text-center font-mono text-xs text-zinc-300">
-              {lastReturn
-                ? `Last function result: ${lastReturn.name} returned ${lastReturn.value} coins`
-                : "Define a returning function and pass its result into 'serve bill [ ] coins'."}
-            </div>
-          ) : currentPlate.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-zinc-700 bg-zinc-950/60 px-4 py-5 text-center font-mono text-xs text-zinc-300">
-              Plate is clean. Ingredients appear here as your recipe builds a
-              dish.
-            </div>
+            <>
+              <CashRegisterSvg
+                targetBill={targetBill}
+                servedBill={servedBill}
+                lastReturn={lastReturn}
+                isReturning={isReturning}
+                isServingBill={isServingBill}
+                matchesTarget={billMatchesTarget}
+                hasMismatch={billHasMismatch}
+                stepSeq={lastEvent?.stepSeq ?? 0}
+                orderLabel={activeOrder.label}
+              />
+
+              <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between text-xs font-mono">
+                <span className="text-zinc-300">
+                  Billed:{" "}
+                  <strong
+                    className={
+                      billMatchesTarget
+                        ? "text-emerald-300"
+                        : billHasMismatch
+                          ? "text-rose-200"
+                          : "text-zinc-100"
+                    }
+                  >
+                    {servedBill !== undefined ? `${servedBill} coins` : "0 coins"}
+                  </strong>
+                </span>
+                <span className="text-amber-300">
+                  Goal: {targetBill ?? 0} coins
+                </span>
+              </div>
+            </>
           ) : (
-            <div className="flex flex-col-reverse gap-1.5">
-              {currentPlate.map((step, idx) => (
-                <div
-                  key={`${step}-${idx}`}
-                  className={`flex items-center justify-between px-3 py-1.5 rounded-md border text-xs font-mono ${STEP_STYLES[step]}`}
-                >
-                  <span className="inline-flex items-center gap-2 font-semibold">
-                    {(step === "toasted" || step === "grilled") && (
-                      <Flame className="size-3.5" aria-hidden="true" />
-                    )}
-                    <span>{CHEF_STEP_LABELS[step]}</span>
-                  </span>
-                  <span className="text-[10px] opacity-80">#{idx + 1}</span>
+            <>
+              <div className="rounded-lg bg-zinc-950/75 border border-zinc-800/80 px-3 py-3">
+                <DishStackSvg
+                  layers={stageLayers}
+                  vessel={stageVessel}
+                  size="stage"
+                  animateLatest={isAddingLayer}
+                  activeCookEffect={activeCookEffect}
+                  isAddingLayer={isAddingLayer}
+                  isServing={isServingDish}
+                  stepSeq={lastEvent?.stepSeq ?? 0}
+                  label={
+                    stageLayers.length === 0
+                      ? "Clean prep dish ready for ingredients"
+                      : `Prep dish containing ${stageLayers
+                          .map((s) => CHEF_STEP_LABELS[s])
+                          .join(", ")}`
+                  }
+                />
+              </div>
+
+              {stageLayers.length === 0 ? (
+                <p className="text-center font-mono text-[11px] text-zinc-300">
+                  Clean {stageVessel} ready. Click Cook Orders to watch your recipe build the dish.
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {stageLayers.map((step, idx) => (
+                    <span
+                      key={`${step}-${idx}`}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono font-semibold ${STEP_STYLES[step]}`}
+                    >
+                      {(step === "toasted" || step === "grilled") && (
+                        <Flame className="size-3" aria-hidden="true" />
+                      )}
+                      <span>
+                        {idx + 1}. {CHEF_STEP_LABELS[step]}
+                      </span>
+                    </span>
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
 
@@ -357,48 +509,89 @@ export const ChefViewport: React.FC<ChefViewportProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {servedEntries.map((entry, idx) => (
-                <div
-                  key={`${entry.orderIndex}-${idx}`}
-                  title={entry.reason ?? "Order matched"}
-                  className={`rounded-lg border p-3 font-mono text-xs space-y-1.5 ${
-                    entry.passed
-                      ? "border-emerald-500/45 bg-emerald-500/10 text-emerald-100"
-                      : "border-rose-500/45 bg-rose-500/10 text-rose-100"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold">
-                      Plate #{idx + 1}
-                      {entry.kind === "bill" ? ` (${entry.bill} coins)` : ""}
-                    </span>
-                    {entry.passed ? (
-                      <Check
-                        className="size-4 text-emerald-400 shrink-0"
-                        aria-label="Order passed"
-                      />
+              {servedEntries.map((entry, idx) => {
+                const entryOrder = level.orders[idx];
+                const entryLayers = entry.layers ?? [];
+                const entryVessel = getVesselForLayers(entryLayers, entryOrder);
+
+                return (
+                  <div
+                    key={`${entry.orderIndex}-${idx}`}
+                    title={entry.reason ?? "Order matched"}
+                    className={`chef-plate-enter rounded-lg border p-3 font-mono text-xs space-y-2.5 ${
+                      entry.passed
+                        ? "border-emerald-500/45 bg-emerald-500/10 text-emerald-100"
+                        : "border-rose-500/45 bg-rose-500/10 text-rose-100"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold">
+                        {entry.kind === "bill"
+                          ? `Bill #${idx + 1}`
+                          : `Plate #${idx + 1}`}
+                      </span>
+                      {entry.passed ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300">
+                          <Check className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>Pass</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-rose-200">
+                          <X className="size-3.5 shrink-0" aria-hidden="true" />
+                          <span>Fail</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="rounded-md bg-zinc-950/60 border border-zinc-800/70 py-2 flex items-center justify-center">
+                      {entry.kind === "bill" ? (
+                        <MiniReceiptSvg
+                          bill={entry.bill ?? 0}
+                          passed={entry.passed}
+                          label={`Served bill #${idx + 1}: ${entry.bill ?? 0} coins`}
+                        />
+                      ) : (
+                        <DishStackSvg
+                          layers={entryLayers}
+                          vessel={entryVessel}
+                          size="mini"
+                          label={`Served plate #${idx + 1}: ${
+                            entryLayers.length > 0
+                              ? entryLayers
+                                  .map((s) => CHEF_STEP_LABELS[s])
+                                  .join(", ")
+                              : "empty plate"
+                          }`}
+                        />
+                      )}
+                    </div>
+
+                    {entry.kind === "bill" ? (
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="text-zinc-200">
+                          Served: {entry.bill ?? 0}c
+                        </span>
+                        <span className="text-amber-300">
+                          Goal: {entryOrder?.expectedBill ?? 0}c
+                        </span>
+                      </div>
                     ) : (
-                      <X
-                        className="size-4 text-rose-300 shrink-0"
-                        aria-label="Order failed"
-                      />
+                      entryLayers.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {entryLayers.map((step, sIdx) => (
+                            <span
+                              key={`${idx}-${sIdx}`}
+                              className={`px-1.5 py-0.5 rounded border text-[10px] ${STEP_STYLES[step]}`}
+                            >
+                              {CHEF_STEP_LABELS[step]}
+                            </span>
+                          ))}
+                        </div>
+                      )
                     )}
                   </div>
-
-                  {entry.layers && entry.layers.length > 0 && (
-                    <div className="flex flex-wrap gap-1">
-                      {entry.layers.map((step, sIdx) => (
-                        <span
-                          key={`${idx}-${sIdx}`}
-                          className={`px-1.5 py-0.5 rounded border text-[10px] ${STEP_STYLES[step]}`}
-                        >
-                          {CHEF_STEP_LABELS[step]}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

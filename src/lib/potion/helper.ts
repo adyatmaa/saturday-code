@@ -15,6 +15,52 @@ export const VARIABLE_SUGGESTIONS = [
   "cupB",
 ] as const;
 
+export interface BeakerPalette {
+  hex: string;
+  surfaceHex: string;
+  border: string;
+  badge: string;
+  text: string;
+}
+
+export const BEAKER_PALETTES: BeakerPalette[] = [
+  {
+    hex: "#10b981",
+    surfaceHex: "#34d399",
+    border: "border-emerald-500/55",
+    badge: "bg-emerald-500/15 border-emerald-400/50 text-emerald-200",
+    text: "text-emerald-300",
+  },
+  {
+    hex: "#38bdf8",
+    surfaceHex: "#7dd3fc",
+    border: "border-sky-500/55",
+    badge: "bg-sky-500/15 border-sky-400/50 text-sky-200",
+    text: "text-sky-300",
+  },
+  {
+    hex: "#f59e0b",
+    surfaceHex: "#fcd34d",
+    border: "border-amber-500/55",
+    badge: "bg-amber-500/15 border-amber-400/50 text-amber-200",
+    text: "text-amber-300",
+  },
+  {
+    hex: "#a855f7",
+    surfaceHex: "#c084fc",
+    border: "border-violet-500/55",
+    badge: "bg-violet-500/15 border-violet-400/50 text-violet-200",
+    text: "text-violet-300",
+  },
+  {
+    hex: "#f43f5e",
+    surfaceHex: "#fb7185",
+    border: "border-rose-500/55",
+    badge: "bg-rose-500/15 border-rose-400/50 text-rose-200",
+    text: "text-rose-300",
+  },
+];
+
 const RESERVED_VAR_NAMES = new Set([
   "break",
   "case",
@@ -110,6 +156,7 @@ export type PotionStepAction = "set" | "overwrite" | "change" | "read" | "pour";
 export interface PotionStepEvent {
   action: PotionStepAction;
   varName?: string;
+  sourceVar?: string;
   prevValue?: number;
   nextValue?: number;
   delta?: number;
@@ -348,6 +395,7 @@ export const executePotionOrders = async ({
     let overwrites = 0;
     let changes = 0;
     let steps = 0;
+    let lastReadVar: string | undefined;
 
     const assertStepBudget = () => {
       if (signal.aborted) {
@@ -375,6 +423,7 @@ export const executePotionOrders = async ({
         );
         const prevValue = hadPrevious ? variables[name] : undefined;
         variables[name] = nextVal;
+        lastReadVar = undefined;
         distinctVarSet.add(name);
         writes += 1;
         if (hadPrevious) {
@@ -405,6 +454,7 @@ export const executePotionOrders = async ({
           : 0;
         const nextVal = roundMl(prevValue + delta);
         variables[name] = nextVal;
+        lastReadVar = undefined;
         distinctVarSet.add(name);
         writes += 1;
         changes += 1;
@@ -426,6 +476,7 @@ export const executePotionOrders = async ({
         const val = Object.prototype.hasOwnProperty.call(variables, name)
           ? variables[name]
           : 0;
+        lastReadVar = name;
         distinctVarSet.add(name);
         reads += 1;
 
@@ -451,12 +502,15 @@ export const executePotionOrders = async ({
           throw new Error(`'pour into Flask ${flask}' needs a valid number.`);
         }
 
+        const sourceVar = lastReadVar;
+        lastReadVar = undefined;
         pouredFlasks[flask] = roundMl((pouredFlasks[flask] ?? 0) + amount);
 
         onStep?.({
           action: "pour",
           flask,
           amount,
+          sourceVar,
           variables: { ...variables },
           pouredFlasks: { ...pouredFlasks },
         });

@@ -511,19 +511,6 @@ export const Catalog: React.FC = () => {
                         <span>Open {selectedTrack.title}</span>
                         <ArrowUpRight className="size-3.5" aria-hidden="true" />
                       </Link>
-                      {/* <button
-                        type="button"
-                        onClick={() => {
-                          alert(
-                            `Launching workspace sandbox for [${selectedTrack.code}] ${selectedTrack.title}...`,
-                          );
-                          setSelectedTrack(null);
-                        }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
-                      >
-                        <span>Launch Workspace</span>
-                        <ArrowUpRight className="size-3.5" />
-                      </button> */}
                     </div>
                   </>
                 )}

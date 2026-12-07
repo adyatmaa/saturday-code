@@ -81,7 +81,7 @@ export const TRACKS: Track[] = [
     icon: GitBranch,
     topics: ["Sequencing", "Loops", "Path Conditionals"],
     accessiblity: true,
-    url: "/maze",
+    url: "/catalog/maze",
   },
   {
     id: "primitive-data",
@@ -99,7 +99,7 @@ export const TRACKS: Track[] = [
     icon: Binary,
     topics: ["Geometry", "Loops & Angles", "Canvas Drawing"],
     accessiblity: true,
-    url: "/turtle",
+    url: "/catalog/turtle",
   },
   {
     id: "conveyor-sorter",
@@ -117,7 +117,7 @@ export const TRACKS: Track[] = [
     icon: SlidersHorizontal,
     topics: ["If / Else If", "Comparisons", "AND / OR / NOT"],
     accessiblity: true,
-    url: "/sorter",
+    url: "/catalog/sorter",
   },
   {
     id: "potion-lab",
@@ -135,7 +135,7 @@ export const TRACKS: Track[] = [
     icon: FlaskConical,
     topics: ["Variables", "Updating Values", "Swapping & Math"],
     accessiblity: true,
-    url: "/potion",
+    url: "/catalog/potion",
   },
   {
     id: "robot-chef",
@@ -153,7 +153,7 @@ export const TRACKS: Track[] = [
     icon: ChefHat,
     topics: ["Functions", "Parameters", "Return Values"],
     accessiblity: true,
-    url: "/chef",
+    url: "/catalog/chef",
   },
   {
     id: "arrays-buffers",

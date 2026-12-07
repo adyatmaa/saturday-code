@@ -1,16 +1,27 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { Button } from "@base-ui/react/button";
 import { Dialog } from "@base-ui/react/dialog";
+import { Field } from "@base-ui/react/field";
+import { Form } from "@base-ui/react/form";
+import { Switch } from "@base-ui/react/switch";
 import {
   PARAM_1_SUGGESTIONS,
   PARAM_2_SUGGESTIONS,
   validateChefIdentifier,
 } from "@/lib/chef/helper";
-import { ChefHat, Sparkles, X } from "lucide-react";
+import { ChefHat, X } from "lucide-react";
 
 export interface NewRecipeConfig {
   name: string;
   params: string[];
   returnsValue: boolean;
+}
+
+interface RecipeFormValues {
+  name: string;
+  param1?: string;
+  param2?: string;
+  returnsValue?: boolean;
 }
 
 interface RecipePromptModalProps {
@@ -30,6 +41,12 @@ interface RecipePromptFieldsProps {
   onConfirm: (recipe: NewRecipeConfig) => void;
 }
 
+const INPUT_CONTROL_CLASS =
+  "w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 data-[invalid]:border-amber-400 text-sm font-mono text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/40 data-[invalid]:focus:border-amber-400 data-[invalid]:focus:ring-amber-400/40";
+
+const PARAM_CONTROL_CLASS =
+  "w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 data-[invalid]:border-amber-400 text-xs font-mono text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/40 data-[invalid]:focus:border-amber-400 data-[invalid]:focus:ring-amber-400/40";
+
 const RecipePromptFields: React.FC<RecipePromptFieldsProps> = ({
   level,
   existingNames,
@@ -45,7 +62,28 @@ const RecipePromptFields: React.FC<RecipePromptFieldsProps> = ({
   const [param1, setParam1] = useState("");
   const [param2, setParam2] = useState("");
   const [returnsValue, setReturnsValue] = useState(isBillDefault);
-  const [error, setError] = useState<string | null>(null);
+
+  const formActionsRef = useRef<Form.Actions | null>(null);
+  const prevReturnsRef = useRef(isBillDefault);
+  const prevParam1Ref = useRef("");
+
+  useEffect(() => {
+    if (prevReturnsRef.current !== returnsValue) {
+      prevReturnsRef.current = returnsValue;
+      if (!returnsValue && allowParam1) {
+        formActionsRef.current?.validate("param1");
+      }
+    }
+  }, [returnsValue, allowParam1]);
+
+  useEffect(() => {
+    if (prevParam1Ref.current !== param1) {
+      prevParam1Ref.current = param1;
+      if (allowParam2 && param2.trim().length > 0) {
+        formActionsRef.current?.validate("param2");
+      }
+    }
+  }, [param1, param2, allowParam2]);
 
   const unusedRecipeSuggestions = suggestedNames
     .filter(
@@ -56,225 +94,205 @@ const RecipePromptFields: React.FC<RecipePromptFieldsProps> = ({
     )
     .slice(0, 3);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const nameError = validateChefIdentifier(name, existingNames, "recipe");
-    if (nameError) {
-      setError(nameError);
-      return;
-    }
-
-    const p1Trim = param1.trim();
-    const p2Trim = param2.trim();
-
-    if (returnsValue && p1Trim.length === 0) {
-      setError(
-        "Functions that return a number need at least Input 1 (for example 'count' or 'plates').",
-      );
-      return;
-    }
-
-    if (p2Trim.length > 0 && p1Trim.length === 0) {
-      setError("Fill in Input 1 before adding Input 2.");
-      return;
-    }
-
-    if (p1Trim.length > 0) {
-      const p1Error = validateChefIdentifier(p1Trim, [name.trim()], "input");
-      if (p1Error) {
-        setError(p1Error);
-        return;
-      }
-    }
-
-    if (p2Trim.length > 0) {
-      const p2Error = validateChefIdentifier(
-        p2Trim,
-        [name.trim(), p1Trim],
-        "second input",
-      );
-      if (p2Error) {
-        setError(p2Error);
-        return;
-      }
-    }
+  const handleFormSubmit = (formValues: RecipeFormValues) => {
+    const trimmedName = String(formValues.name ?? name).trim();
+    const p1Trim = allowParam1 ? String(formValues.param1 ?? param1).trim() : "";
+    const p2Trim = allowParam2 ? String(formValues.param2 ?? param2).trim() : "";
 
     const params: string[] = [];
     if (p1Trim.length > 0) params.push(p1Trim);
     if (p2Trim.length > 0) params.push(p2Trim);
 
     onConfirm({
-      name: name.trim(),
+      name: trimmedName,
       params,
-      returnsValue: allowReturn && returnsValue,
+      returnsValue: allowReturn && Boolean(formValues.returnsValue ?? returnsValue),
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-2">
-        <label
-          htmlFor="chef-recipe-name"
-          className="block text-xs font-mono text-zinc-200"
-        >
-          Recipe Name (letters, numbers, underscore, no spaces)
-        </label>
-        <input
-          id="chef-recipe-name"
+    <Form<RecipeFormValues>
+      actionsRef={formActionsRef}
+      validationMode="onSubmit"
+      onFormSubmit={handleFormSubmit}
+      className="space-y-4"
+    >
+      <Field.Root
+        name="name"
+        validate={(value) =>
+          validateChefIdentifier(String(value ?? ""), existingNames, "recipe")
+        }
+        className="space-y-2"
+      >
+        <div className="space-y-0.5">
+          <Field.Label className="block text-xs font-mono text-zinc-200">
+            Recipe Name
+          </Field.Label>
+          <Field.Description className="text-[11px] text-zinc-300">
+            Use letters, numbers, or underscores with no spaces.
+          </Field.Description>
+        </div>
+
+        <Field.Control
           type="text"
           value={name}
+          onValueChange={setName}
           autoFocus
           maxLength={24}
-          placeholder={suggestedNames[0] ? `e.g. ${suggestedNames[0]}` : "e.g. makeToast"}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? "chef-recipe-error" : undefined}
-          onChange={(e) => {
-            setName(e.target.value);
-            if (error) setError(null);
-          }}
-          className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-950 border border-zinc-700 text-sm font-mono text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/40"
+          placeholder={
+            suggestedNames[0] ? `e.g. ${suggestedNames[0]}` : "e.g. makeToast"
+          }
+          className={INPUT_CONTROL_CLASS}
         />
+
+        <Field.Error className="text-xs text-amber-300 font-medium" />
 
         {unusedRecipeSuggestions.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-zinc-300">
-              <Sparkles
-                className="size-3 text-emerald-400"
-                aria-hidden="true"
-              />
-              <span>Ideas:</span>
-            </span>
+            <span className="text-[11px] font-mono text-zinc-300">Ideas:</span>
             {unusedRecipeSuggestions.map((suggestion) => (
-              <button
+              <Button
                 key={suggestion}
                 type="button"
-                onClick={() => {
-                  setName(suggestion);
-                  setError(null);
-                }}
+                onClick={() => setName(suggestion)}
                 className="min-h-[44px] sm:min-h-[28px] px-2.5 py-1 rounded-md border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-800 hover:border-emerald-500/60 text-xs font-mono text-zinc-200 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {suggestion}
-              </button>
+              </Button>
             ))}
           </div>
         )}
-      </div>
+      </Field.Root>
 
       {allowParam1 && (
-        <div className="space-y-2 pt-1 border-t border-zinc-800/80">
-          <label
-            htmlFor="chef-param-1"
-            className="block text-xs font-mono text-zinc-200"
-          >
+        <Field.Root
+          name="param1"
+          validate={(value, formValues) => {
+            const p1Trim = String(value ?? "").trim();
+            const recipeName = String(formValues.name ?? "").trim();
+            const ret = allowReturn && Boolean(formValues.returnsValue);
+
+            if (ret && p1Trim.length === 0) {
+              return "Functions that return a number need at least Input 1 (for example 'count' or 'plates').";
+            }
+
+            if (p1Trim.length > 0) {
+              return validateChefIdentifier(p1Trim, [recipeName], "input");
+            }
+
+            return null;
+          }}
+          className="space-y-2 pt-2 border-t border-zinc-800/80"
+        >
+          <Field.Label className="block text-xs font-mono text-zinc-200">
             Input 1 Parameter {returnsValue ? "(required)" : "(optional)"}
-          </label>
-          <input
-            id="chef-param-1"
+          </Field.Label>
+
+          <Field.Control
             type="text"
             value={param1}
+            onValueChange={setParam1}
             maxLength={24}
             placeholder="e.g. filling, layers, count"
-            onChange={(e) => {
-              setParam1(e.target.value);
-              if (error) setError(null);
-            }}
-            className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-xs font-mono text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/40"
+            className={PARAM_CONTROL_CLASS}
           />
+
+          <Field.Error className="text-xs text-amber-300 font-medium" />
+
           <div className="flex flex-wrap gap-1.5">
             {PARAM_1_SUGGESTIONS.map((suggestion) => (
-              <button
+              <Button
                 key={suggestion}
                 type="button"
-                onClick={() => {
-                  setParam1(suggestion);
-                  setError(null);
-                }}
+                onClick={() => setParam1(suggestion)}
                 className="min-h-[44px] sm:min-h-[26px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-800/80 hover:border-purple-400/60 text-[11px] font-mono text-zinc-200 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {suggestion}
-              </button>
+              </Button>
             ))}
           </div>
-        </div>
+        </Field.Root>
       )}
 
       {allowParam2 && (
-        <div className="space-y-2 pt-1 border-t border-zinc-800/80">
-          <label
-            htmlFor="chef-param-2"
-            className="block text-xs font-mono text-zinc-200"
-          >
+        <Field.Root
+          name="param2"
+          validate={(value, formValues) => {
+            const p2Trim = String(value ?? "").trim();
+            const p1Trim = String(formValues.param1 ?? "").trim();
+            const recipeName = String(formValues.name ?? "").trim();
+
+            if (p2Trim.length > 0 && p1Trim.length === 0) {
+              return "Fill in Input 1 before adding Input 2.";
+            }
+
+            if (p2Trim.length > 0) {
+              return validateChefIdentifier(
+                p2Trim,
+                [recipeName, p1Trim],
+                "second input",
+              );
+            }
+
+            return null;
+          }}
+          className="space-y-2 pt-2 border-t border-zinc-800/80"
+        >
+          <Field.Label className="block text-xs font-mono text-zinc-200">
             Input 2 Parameter (optional)
-          </label>
-          <input
-            id="chef-param-2"
+          </Field.Label>
+
+          <Field.Control
             type="text"
             value={param2}
+            onValueChange={setParam2}
             maxLength={24}
             placeholder="e.g. topping, salads, price"
-            onChange={(e) => {
-              setParam2(e.target.value);
-              if (error) setError(null);
-            }}
-            className="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-xs font-mono text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/40"
+            className={PARAM_CONTROL_CLASS}
           />
+
+          <Field.Error className="text-xs text-amber-300 font-medium" />
+
           <div className="flex flex-wrap gap-1.5">
             {PARAM_2_SUGGESTIONS.map((suggestion) => (
-              <button
+              <Button
                 key={suggestion}
                 type="button"
-                onClick={() => {
-                  setParam2(suggestion);
-                  setError(null);
-                }}
+                onClick={() => setParam2(suggestion)}
                 className="min-h-[44px] sm:min-h-[26px] px-2 py-0.5 rounded border border-zinc-700 bg-zinc-800/80 hover:border-purple-400/60 text-[11px] font-mono text-zinc-200 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 {suggestion}
-              </button>
+              </Button>
             ))}
           </div>
-        </div>
+        </Field.Root>
       )}
 
       {allowReturn && (
-        <div className="pt-1 border-t border-zinc-800/80">
-          <label
-            htmlFor="chef-returns-number"
-            className="flex items-center justify-between gap-3 rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2.5 cursor-pointer"
-          >
+        <Field.Root
+          name="returnsValue"
+          className="pt-2 border-t border-zinc-800/80"
+        >
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-zinc-700 bg-zinc-950/70 px-3 py-2.5">
             <div className="space-y-0.5">
-              <span className="text-xs font-mono font-semibold text-zinc-100 block">
+              <Field.Label className="text-xs font-mono font-semibold text-zinc-100 block cursor-pointer">
                 Returns a number
-              </span>
-              <span className="text-[11px] text-zinc-300 block">
+              </Field.Label>
+              <Field.Description className="text-[11px] text-zinc-300">
                 Use when this function calculates a coin bill and ends with
                 return.
-              </span>
+              </Field.Description>
             </div>
-            <input
-              id="chef-returns-number"
-              type="checkbox"
-              checked={returnsValue}
-              onChange={(e) => {
-                setReturnsValue(e.target.checked);
-                if (error) setError(null);
-              }}
-              className="size-4 accent-emerald-500 cursor-pointer shrink-0"
-            />
-          </label>
-        </div>
-      )}
 
-      {error && (
-        <p
-          id="chef-recipe-error"
-          role="alert"
-          className="text-xs text-amber-300 font-medium"
-        >
-          {error}
-        </p>
+            <Switch.Root
+              checked={returnsValue}
+              onCheckedChange={setReturnsValue}
+              className="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 bg-zinc-800 ring-1 ring-zinc-600 transition-colors motion-reduce:transition-none data-[checked]:bg-emerald-500 data-[checked]:ring-emerald-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
+            >
+              <Switch.Thumb className="block size-5 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none translate-x-0 data-[checked]:translate-x-5" />
+            </Switch.Root>
+          </div>
+        </Field.Root>
       )}
 
       <div className="pt-3 border-t border-zinc-800 flex items-center justify-end gap-2.5">
@@ -284,14 +302,14 @@ const RecipePromptFields: React.FC<RecipePromptFieldsProps> = ({
         >
           Cancel
         </Dialog.Close>
-        <button
+        <Button
           type="submit"
           className="min-h-[44px] sm:min-h-[34px] px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
         >
           Create Recipe
-        </button>
+        </Button>
       </div>
-    </form>
+    </Form>
   );
 };
 

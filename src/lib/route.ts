@@ -19,32 +19,37 @@ export const router = createBrowserRouter([
         Component: Hero,
       },
       {
-        path: "/catalog",
-        Component: Catalog,
+        path: "catalog",
+        children: [
+          {
+            index: true,
+            Component: Catalog,
+          },
+          {
+            path: "maze/:level?",
+            Component: MazeScreen,
+          },
+          {
+            path: "turtle/:level?",
+            Component: TurtleScreen,
+          },
+          {
+            path: "sorter/:level?",
+            Component: SorterScreen,
+          },
+          {
+            path: "potion/:level?",
+            Component: PotionScreen,
+          },
+          {
+            path: "chef/:level?",
+            Component: ChefScreen,
+          },
+        ],
       },
       {
         path: "/playground",
         Component: Playground,
-      },
-      {
-        path: "/maze/:level?",
-        Component: MazeScreen,
-      },
-      {
-        path: "/turtle/:level?",
-        Component: TurtleScreen,
-      },
-      {
-        path: "/sorter/:level?",
-        Component: SorterScreen,
-      },
-      {
-        path: "/potion/:level?",
-        Component: PotionScreen,
-      },
-      {
-        path: "/chef/:level?",
-        Component: ChefScreen,
       },
     ],
   },

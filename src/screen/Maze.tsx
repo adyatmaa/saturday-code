@@ -115,7 +115,7 @@ const MazeScreen: React.FC = () => {
   }, [levelIndex]);
 
   const handleSelectLevel = (idx: number) => {
-    navigate(`/maze/${idx + 1}`);
+    navigate(`/catalog/maze/${idx + 1}`);
   };
 
   const handleClearWorkspace = () => {

@@ -152,7 +152,7 @@ const TurtleScreen: React.FC = () => {
   }, [levelIndex, syncCanvasForLevel]);
 
   const handleSelectLevel = (idx: number) => {
-    navigate(`/turtle/${idx + 1}`);
+    navigate(`/catalog/turtle/${idx + 1}`);
   };
 
   const handleClearWorkspace = () => {

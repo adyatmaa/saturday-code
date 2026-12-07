@@ -12,6 +12,7 @@ import {
   type ChefCallFrame,
   type ChefRunResult,
   type ChefServedEntry,
+  type ChefStepEvent,
 } from "@/lib/chef/helper";
 import { CHEF_LEVELS, type ChefPrepStep } from "@/lib/chef/levels";
 import {
@@ -21,10 +22,10 @@ import {
 } from "@/lib/chef/storage";
 
 const SPEED_DELAY_MS: Record<number, number> = {
-  1: 750,
-  2: 480,
-  3: 300,
-  4: 140,
+  1: 850,
+  2: 550,
+  3: 340,
+  4: 160,
   5: 0,
 };
 
@@ -44,7 +45,7 @@ const ChefScreen: React.FC = () => {
 
   const [prevLevelIndex, setPrevLevelIndex] = useState<number>(levelIndex);
   const [isRunning, setIsRunning] = useState(false);
-  const [speed, setSpeed] = useState<number>(2);
+  const [speed, setSpeed] = useState<number>(1);
   const [showHint, setShowHint] = useState<boolean>(false);
   const [callStack, setCallStack] = useState<ChefCallFrame[]>([]);
   const [currentPlate, setCurrentPlate] = useState<ChefPrepStep[]>([]);
@@ -54,7 +55,7 @@ const ChefScreen: React.FC = () => {
     name: string;
     value: number;
   } | null>(null);
-  const [lastActionDetail, setLastActionDetail] = useState<string | null>(null);
+  const [lastEvent, setLastEvent] = useState<ChefStepEvent | null>(null);
   const [runResult, setRunResult] = useState<ChefRunResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [blockCount, setBlockCount] = useState<number>(
@@ -73,7 +74,7 @@ const ChefScreen: React.FC = () => {
     setServedEntries([]);
     setCallCount(0);
     setLastReturn(null);
-    setLastActionDetail(null);
+    setLastEvent(null);
     setRunResult(null);
     setErrorMsg(null);
     setBlockCount(loadChefLevelProgress(levelIndex + 1)?.blockCount ?? 0);
@@ -102,7 +103,7 @@ const ChefScreen: React.FC = () => {
     setServedEntries([]);
     setCallCount(0);
     setLastReturn(null);
-    setLastActionDetail(null);
+    setLastEvent(null);
     setRunResult(null);
     setErrorMsg(null);
   }, [stopExecution]);
@@ -115,7 +116,7 @@ const ChefScreen: React.FC = () => {
   }, [levelIndex]);
 
   const handleSelectLevel = (idx: number) => {
-    navigate(`/chef/${idx + 1}`);
+    navigate(`/catalog/chef/${idx + 1}`);
   };
 
   const handleClearWorkspace = () => {
@@ -159,7 +160,7 @@ const ChefScreen: React.FC = () => {
     setServedEntries([]);
     setCallCount(0);
     setLastReturn(null);
-    setLastActionDetail(null);
+    setLastEvent(null);
     setRunResult(null);
     setErrorMsg(null);
     setIsRunning(true);
@@ -169,7 +170,7 @@ const ChefScreen: React.FC = () => {
         code,
         level: currentLevel,
         signal,
-        getDelayMs: () => SPEED_DELAY_MS[speedRef.current] ?? 480,
+        getDelayMs: () => SPEED_DELAY_MS[speedRef.current] ?? 550,
         onStep: (event) => {
           setCallStack(event.callStack);
           setCurrentPlate(event.currentPlate);
@@ -178,15 +179,12 @@ const ChefScreen: React.FC = () => {
           if (event.lastReturn !== undefined) {
             setLastReturn(event.lastReturn);
           }
-          if (event.detail) {
-            setLastActionDetail(event.detail);
-          }
+          setLastEvent(event);
         },
       });
 
       if (!signal.aborted) {
         setCallStack([]);
-        setCurrentPlate([]);
         setServedEntries(result.servedEntries);
         setCallCount(result.stats.callCount);
         setRunResult(result);
@@ -249,7 +247,7 @@ const ChefScreen: React.FC = () => {
               servedEntries={servedEntries}
               callCount={callCount}
               lastReturn={lastReturn}
-              lastActionDetail={lastActionDetail}
+              lastEvent={lastEvent}
               isRunning={isRunning}
               hasFinishedRun={Boolean(runResult)}
               speed={speed}

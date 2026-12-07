@@ -67,14 +67,14 @@ export const SavedProgressSection: React.FC<SavedProgressSectionProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Link
-              to="/maze/1"
+              to="/catalog/maze/1"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <span>Start Maze Level 01</span>
               <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
             <Link
-              to="/turtle/1"
+              to="/catalog/turtle/1"
               className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-lg border border-zinc-500 bg-zinc-800/80 hover:bg-zinc-800 text-zinc-100 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
               <span>Start Turtle Level 01</span>
@@ -114,7 +114,7 @@ export const SavedProgressSection: React.FC<SavedProgressSectionProps> = ({
               </div>
 
               <Link
-                to={`/maze/${item.level}`}
+                to={`/catalog/maze/${item.level}`}
                 className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[36px] py-2 px-3 rounded-lg bg-zinc-800 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-200 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <span>Review Solution</span>
@@ -153,7 +153,7 @@ export const SavedProgressSection: React.FC<SavedProgressSectionProps> = ({
               </div>
 
               <Link
-                to={`/turtle/${item.level}`}
+                to={`/catalog/turtle/${item.level}`}
                 className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] sm:min-h-[36px] py-2 px-3 rounded-lg bg-zinc-800 hover:bg-emerald-500 hover:text-zinc-950 text-zinc-200 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <span>Review Solution</span>

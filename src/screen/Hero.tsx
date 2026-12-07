@@ -84,7 +84,7 @@ export const Hero: React.FC = () => {
             {/* Primary Navigation CTAs */}
             <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full sm:w-auto pt-1">
               <Link
-                to="/maze/1"
+                to="/catalog/maze/1"
                 className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-zinc-950 font-semibold text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950"
               >
                 <Play className="size-4 fill-zinc-950" aria-hidden="true" />
@@ -92,7 +92,7 @@ export const Hero: React.FC = () => {
               </Link>
 
               <Link
-                to="/turtle/1"
+                to="/catalog/turtle/1"
                 className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg border border-zinc-500 bg-zinc-900 hover:bg-zinc-800 hover:border-zinc-400 text-zinc-100 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
               >
                 <Compass

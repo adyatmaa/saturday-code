@@ -137,6 +137,10 @@ export interface ChefStepEvent {
   callCount: number;
   lastReturn?: { name: string; value: number } | null;
   detail?: string;
+  step?: ChefPrepStep;
+  recipeName?: string;
+  billAmount?: number;
+  stepSeq: number;
 }
 
 export interface ChefUsageStats {
@@ -364,6 +368,7 @@ export const executeChefKitchen = async ({
   let maxParamsUsed = 0;
   let returnCallCount = 0;
   let steps = 0;
+  let eventSeq = 0;
 
   const assertBudget = () => {
     if (signal.aborted) {
@@ -377,7 +382,12 @@ export const executeChefKitchen = async ({
     }
   };
 
-  const emit = (action: ChefStepAction, detail?: string) => {
+  const emit = (
+    action: ChefStepAction,
+    detail?: string,
+    extra?: Partial<Pick<ChefStepEvent, "step" | "recipeName" | "billAmount">>,
+  ) => {
+    eventSeq += 1;
     onStep?.({
       action,
       callStack: callStack.map((frame) => ({
@@ -389,6 +399,8 @@ export const executeChefKitchen = async ({
       callCount,
       lastReturn,
       detail,
+      stepSeq: eventSeq,
+      ...extra,
     });
   };
 
@@ -424,7 +436,7 @@ export const executeChefKitchen = async ({
     });
 
     callStack.push({ name, params: frameParams });
-    emit("call_enter", name);
+    emit("call_enter", name, { recipeName: name });
     await sleep(Math.round(getDelayMs() * 0.75), signal);
 
     let returnedValue: number | void;
@@ -443,12 +455,12 @@ export const executeChefKitchen = async ({
       }
       returnCallCount += 1;
       lastReturn = { name, value: numeric };
-      emit("return_value", `${name} -> ${numeric}`);
+      emit("return_value", `${name} -> ${numeric}`, { recipeName: name });
       await sleep(Math.round(getDelayMs() * 0.75), signal);
       return numeric;
     }
 
-    emit("call_exit", name);
+    emit("call_exit", name, { recipeName: name });
     await sleep(Math.round(getDelayMs() * 0.45), signal);
     return undefined;
   };
@@ -494,14 +506,14 @@ export const executeChefKitchen = async ({
         throw new Error(`Unknown ingredient '${String(rawLayer)}'.`);
       }
       currentPlate.push(layer);
-      emit("add_layer", CHEF_STEP_LABELS[layer]);
+      emit("add_layer", CHEF_STEP_LABELS[layer], { step: layer });
       await sleep(getDelayMs(), signal);
     },
 
     cookPlate: async (action) => {
       assertBudget();
       currentPlate.push(action);
-      emit("cook", CHEF_STEP_LABELS[action]);
+      emit("cook", CHEF_STEP_LABELS[action], { step: action });
       await sleep(getDelayMs(), signal);
     },
 
@@ -575,7 +587,7 @@ export const executeChefKitchen = async ({
         reason,
       });
 
-      emit("serve_bill", `${bill} coins`);
+      emit("serve_bill", `${bill} coins`, { billAmount: bill });
       await sleep(getDelayMs(), signal);
     },
 
