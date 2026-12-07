@@ -2,9 +2,9 @@ import React, { useEffect, useImperativeHandle, useRef } from "react";
 import * as Blockly from "blockly";
 import { javascriptGenerator } from "blockly/javascript";
 import {
+  getTurtleToolbox,
   registerTurtleBlocks,
   TURTLE_DARK_THEME,
-  TURTLE_TOOLBOX,
 } from "@/lib/turtle/blocks";
 import {
   loadTurtleLevelProgress,
@@ -97,7 +97,7 @@ export const TurtleEditor: React.FC<TurtleEditorProps> = ({
     registerTurtleBlocks();
 
     const workspace = Blockly.inject(blocklyDivRef.current, {
-      toolbox: TURTLE_TOOLBOX,
+      toolbox: getTurtleToolbox(levelRef.current),
       theme: TURTLE_DARK_THEME,
       renderer: "zelos",
       trashcan: true,
@@ -155,12 +155,14 @@ export const TurtleEditor: React.FC<TurtleEditorProps> = ({
     };
   }, []);
 
-  // Load saved workspace when switching levels
+  // Update progressive toolbox and load saved workspace when switching levels
   useEffect(() => {
     levelRef.current = level;
-    if (workspaceRef.current) {
+    const workspace = workspaceRef.current;
+    if (workspace) {
+      workspace.updateToolbox(getTurtleToolbox(level));
       loadWorkspaceForLevel(
-        workspaceRef.current,
+        workspace,
         level,
         isLoadingWorkspaceRef,
       );
@@ -173,8 +175,8 @@ export const TurtleEditor: React.FC<TurtleEditorProps> = ({
         <div className="flex items-center gap-2 text-zinc-300">
           <Blocks className="size-3.5 text-emerald-400" aria-hidden="true" />
           <span>turtle_solution.blocks</span>
-          <span className="text-zinc-600">|</span>
-          <span className="text-zinc-400">
+          <span className="text-zinc-500">|</span>
+          <span className="text-zinc-300">
             {blockCount} {blockCount === 1 ? "block" : "blocks"}
           </span>
         </div>
@@ -182,7 +184,7 @@ export const TurtleEditor: React.FC<TurtleEditorProps> = ({
         <button
           type="button"
           onClick={onClear}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[30px] px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
           <Trash2 className="size-3" aria-hidden="true" />
           <span>Clear</span>
@@ -191,7 +193,7 @@ export const TurtleEditor: React.FC<TurtleEditorProps> = ({
 
       <div
         ref={blocklyDivRef}
-        className="flex-1 w-full min-h-[490px]"
+        className="relative isolate z-0 flex-1 w-full min-h-[490px]"
         aria-label="Turtle Blockly Workspace"
       />
     </div>

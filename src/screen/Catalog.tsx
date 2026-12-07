@@ -14,7 +14,7 @@ import { Link } from "react-router-dom";
 import {
   CATEGORIES,
   DIFFICULTIES,
-  TRACKS,
+  getTracksWithProgress,
   type Difficulty,
   type Track,
   type TrackCategory,
@@ -28,8 +28,14 @@ export const Catalog: React.FC = () => {
     useState<Difficulty>("All");
   const [selectedTrack, setSelectedTrack] = useState<Track | null>(null);
 
+  const tracks = useMemo(() => getTracksWithProgress(), []);
+  const totalExercises = useMemo(
+    () => tracks.reduce((sum, track) => sum + track.exercisesCount, 0),
+    [tracks],
+  );
+
   const filteredTracks = useMemo(() => {
-    return TRACKS.filter((track) => {
+    return tracks.filter((track) => {
       const matchesSearch =
         searchQuery.trim() === "" ||
         track.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -48,7 +54,7 @@ export const Catalog: React.FC = () => {
 
       return matchesSearch && matchesCategory && matchesDifficulty;
     });
-  }, [searchQuery, selectedCategory, selectedDifficulty]);
+  }, [tracks, searchQuery, selectedCategory, selectedDifficulty]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
@@ -66,7 +72,9 @@ export const Catalog: React.FC = () => {
               <span className="size-1.5 rounded-full bg-emerald-500"></span>
               <span>Curriculum Index</span>
               <span className="text-zinc-600">/</span>
-              <span className="text-zinc-400">8 Guided Tracks</span>
+              <span className="text-zinc-400">
+                {tracks.length} Guided Tracks
+              </span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
@@ -83,7 +91,7 @@ export const Catalog: React.FC = () => {
           <div className="flex items-center gap-6 text-xs font-mono text-zinc-400 border-l border-zinc-800/80 pl-6 shrink-0 hidden md:flex">
             <div>
               <div className="text-xl font-bold text-zinc-100 font-sans">
-                148
+                {totalExercises}
               </div>
               <div className="text-zinc-400 mt-0.5">Total Exercises</div>
             </div>
@@ -162,7 +170,7 @@ export const Catalog: React.FC = () => {
             ))}
 
             <div className="ml-auto text-xs font-mono text-zinc-400 whitespace-nowrap hidden sm:block">
-              Showing {filteredTracks.length} of {TRACKS.length} tracks
+              Showing {filteredTracks.length} of {tracks.length} tracks
             </div>
           </div>
         </div>
@@ -195,10 +203,17 @@ export const Catalog: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
             {filteredTracks.map((track) => {
               const Icon = track.icon;
-              const isCompleted = track.completedCount === track.exercisesCount;
+              const completedCount = track.completedCount ?? 0;
+              const progressPercent = Math.min(
+                100,
+                Math.round((completedCount / track.exercisesCount) * 100),
+              );
+              const isCompleted =
+                track.completedCount !== undefined &&
+                completedCount >= track.exercisesCount;
               const hasProgress =
                 track.completedCount !== undefined &&
-                track.completedCount > 0 &&
+                completedCount > 0 &&
                 !isCompleted;
               const isAccessible = track.accessiblity;
 
@@ -314,18 +329,14 @@ export const Catalog: React.FC = () => {
                           <span className="text-zinc-400">
                             {isCompleted
                               ? "Completed"
-                              : `${track.completedCount}/${track.exercisesCount} solved`}
+                              : `${completedCount}/${track.exercisesCount} solved`}
                           </span>
                           <span
                             className={
                               isCompleted ? "text-emerald-400" : "text-zinc-400"
                             }
                           >
-                            {Math.round(
-                              (track.completedCount / track.exercisesCount) *
-                                100,
-                            )}
-                            %
+                            {progressPercent}%
                           </span>
                         </div>
                         <div className="h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
@@ -336,7 +347,7 @@ export const Catalog: React.FC = () => {
                                 : "bg-emerald-500/70"
                             }`}
                             style={{
-                              width: `${(track.completedCount / track.exercisesCount) * 100}%`,
+                              width: `${progressPercent}%`,
                             }}
                           ></div>
                         </div>
@@ -406,6 +417,12 @@ export const Catalog: React.FC = () => {
                           <span className="text-xs font-mono text-emerald-400">
                             {selectedTrack.difficulty}
                           </span>
+                          {selectedTrack.completedCount !== undefined && (
+                            <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                              {selectedTrack.completedCount}/
+                              {selectedTrack.exercisesCount} solved
+                            </span>
+                          )}
                         </div>
                         <Dialog.Title className="text-xl font-bold text-white mt-1">
                           {selectedTrack.title}

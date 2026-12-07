@@ -1,6 +1,14 @@
 export { cn } from "cn";
 
 import { type ComponentType } from "react";
+import { MAZE_LEVELS } from "@/lib/maze/map";
+import { getFinishedMazeLevels } from "@/lib/maze/storage";
+import { POTION_LEVELS } from "@/lib/potion/levels";
+import { getFinishedPotionLevels } from "@/lib/potion/storage";
+import { SORTER_LEVELS } from "@/lib/sorter/levels";
+import { getFinishedSorterLevels } from "@/lib/sorter/storage";
+import { TURTLE_QUESTIONS } from "@/lib/turtle/question";
+import { getFinishedTurtleLevels } from "@/lib/turtle/storage";
 import {
   Binary,
   Cpu,
@@ -64,13 +72,12 @@ export const TRACKS: Track[] = [
       "Truth tables, conditional guards, short-circuit evaluation, and pattern-matching control flow.",
     context:
       "You are a scout running an obstacle maze with one goal: reach the finish flag. Guide your character through corridors and sharp corners without bumping into a wall.",
-    exercisesCount: 16,
-    estimatedHours: "2.5h",
+    exercisesCount: MAZE_LEVELS.length,
+    estimatedHours: "2.0h",
     difficulty: "Beginner",
-    runtime: "TypeScript 5.x",
+    runtime: "Blockly / JS",
     icon: GitBranch,
-    topics: ["Conditionals", "Guard Clauses", "Pattern Matching"],
-    completedCount: 16,
+    topics: ["Sequencing", "Loops", "Path Conditionals"],
     accessiblity: true,
     url: "/maze",
   },
@@ -80,16 +87,15 @@ export const TRACKS: Track[] = [
     title: "Turtle",
     category: "Core Logic",
     description:
-      "Stack vs. heap allocation, immutable primitives, floating-point precision, and bitwise manipulation.",
+      "Sequential drawing commands, repeat loops, nested patterns, and pen state control on canvas.",
     context:
       "You are an illustrator commanding a drawing turtle on a blank canvas. Move it forward and turn at exact angles to sketch target shapes like staircases and five-pointed stars.",
-    exercisesCount: 14,
+    exercisesCount: TURTLE_QUESTIONS.length,
     estimatedHours: "2.0h",
     difficulty: "Beginner",
-    runtime: "TypeScript / WASM",
+    runtime: "Blockly / JS",
     icon: Binary,
-    topics: ["Memory Layout", "Bitwise Ops", "IEEE-754 Floats"],
-    completedCount: 8,
+    topics: ["Geometry", "Loops & Angles", "Canvas Drawing"],
     accessiblity: true,
     url: "/turtle",
   },
@@ -102,7 +108,7 @@ export const TRACKS: Track[] = [
       "Route package batches using if, else if, numeric comparisons, and compound AND/OR/NOT conditions.",
     context:
       "You run the sorting line at a busy parcel depot. Check each package rolling down the conveyor belt for its color, weight, or warning tag, then send it to the right bin before the next box arrives.",
-    exercisesCount: 15,
+    exercisesCount: SORTER_LEVELS.length,
     estimatedHours: "2.0h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
@@ -120,7 +126,7 @@ export const TRACKS: Track[] = [
       "Create and name custom variables, update stored values, swap containers with temp, and combine variables with loops.",
     context:
       "You are an apprentice alchemist working at the Potion Lab bench. Name your own variable beakers to hold and update liquid amounts, then pour the exact milliliters each customer order asks for.",
-    exercisesCount: 15,
+    exercisesCount: POTION_LEVELS.length,
     estimatedHours: "2.0h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
@@ -194,3 +200,27 @@ export const TRACKS: Track[] = [
     accessiblity: false,
   },
 ];
+
+/**
+ * Returns curriculum tracks populated with live completedCount values
+ * read from per-track localStorage progress.
+ */
+export const getTracksWithProgress = (): Track[] => {
+  const completedByTrackId: Record<string, number> = {
+    "core-logic": getFinishedMazeLevels().length,
+    "primitive-data": getFinishedTurtleLevels().length,
+    "conveyor-sorter": getFinishedSorterLevels().length,
+    "potion-lab": getFinishedPotionLevels().length,
+  };
+
+  return TRACKS.map((track) => {
+    const finished = completedByTrackId[track.id];
+    if (finished === undefined) {
+      return track;
+    }
+    return {
+      ...track,
+      completedCount: Math.min(track.exercisesCount, finished),
+    };
+  });
+};

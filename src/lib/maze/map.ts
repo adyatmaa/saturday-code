@@ -3,6 +3,7 @@ export interface MazeLevel {
   title: string;
   description: string;
   hint: string;
+  unlockedBlockNote?: string;
   maxBlocks: number | null;
   grid: number[][];
 }
@@ -10,10 +11,11 @@ export interface MazeLevel {
 export const MAZE_LEVELS: MazeLevel[] = [
   {
     id: 1,
-    title: "Short Sprint",
+    title: "Straight Sprint",
     description:
-      "Use sequential move forward blocks to reach the goal flag three tiles ahead.",
-    hint: "Stack three 'move forward' blocks in order.",
+      "Stack sequential move forward blocks to reach the goal flag three tiles ahead.",
+    hint: "Drag three 'move forward' blocks and snap them from top to bottom.",
+    unlockedBlockNote: "Starter block: 'move forward'",
     maxBlocks: null,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
@@ -28,10 +30,30 @@ export const MAZE_LEVELS: MazeLevel[] = [
   },
   {
     id: 2,
-    title: "South Turn",
+    title: "Right Corner",
+    description:
+      "Move forward to the bend, turn right, and continue down to the goal flag.",
+    hint: "Stack: move forward, move forward, turn right, move forward, move forward.",
+    unlockedBlockNote: "Unlocked: 'turn right' block",
+    maxBlocks: null,
+    grid: [
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 2, 1, 1, 0, 0, 0],
+      [0, 0, 0, 0, 1, 0, 0, 0],
+      [0, 0, 0, 0, 3, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+    ],
+  },
+  {
+    id: 3,
+    title: "Zigzag Step",
     description:
       "Navigate a two-corner path in sequence using forward, turn right, and turn left blocks.",
     hint: "Move forward twice, turn right, move forward twice, turn left, then move forward twice.",
+    unlockedBlockNote: "Unlocked: 'turn left' block",
     maxBlocks: null,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
@@ -45,7 +67,7 @@ export const MAZE_LEVELS: MazeLevel[] = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     title: "U-Turn Alley",
     description:
       "Guide the agent around a U-shaped corridor using an ordered sequence of moves and right turns.",
@@ -63,11 +85,12 @@ export const MAZE_LEVELS: MazeLevel[] = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     title: "Endless Corridor",
     description:
-      "Reach the end of the long hallway using only 2 blocks. Replace repeated moves with a repeat until loop.",
+      "Reach the end of the long hallway using only 2 blocks by wrapping move forward inside repeat until goal.",
     hint: "Place a single 'move forward' block inside a 'repeat until goal' loop.",
+    unlockedBlockNote: "Unlocked: 'repeat until goal' loop block",
     maxBlocks: 2,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
@@ -81,29 +104,11 @@ export const MAZE_LEVELS: MazeLevel[] = [
     ],
   },
   {
-    id: 5,
-    title: "Descending Stairs",
-    description:
-      "Climb down the staircase pattern to the goal within 5 blocks using a repeat until loop.",
-    hint: "Inside 'repeat until goal', repeat the staircase step: move forward, turn right, move forward, turn left.",
-    maxBlocks: 5,
-    grid: [
-      [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 2, 1, 0, 0, 0, 0, 0],
-      [0, 0, 1, 1, 0, 0, 0, 0],
-      [0, 0, 0, 1, 1, 0, 0, 0],
-      [0, 0, 0, 0, 1, 1, 0, 0],
-      [0, 0, 0, 0, 0, 1, 1, 0],
-      [0, 0, 0, 0, 0, 0, 3, 0],
-      [0, 0, 0, 0, 0, 0, 0, 0],
-    ],
-  },
-  {
     id: 6,
-    title: "Setup Before the Loop",
+    title: "Turn Then Sprint",
     description:
-      "Combine sequential setup blocks with a repeat until loop to turn down the shaft and reach the goal in 4 blocks.",
-    hint: "Before the loop, move forward once and turn right. Then use 'repeat until goal' with 'move forward' inside.",
+      "Combine sequential setup blocks with a repeat until goal loop to turn down the shaft in 4 blocks.",
+    hint: "Before the loop, move forward once and turn right. Then add 'repeat until goal' with 'move forward' inside.",
     maxBlocks: 4,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
@@ -118,42 +123,61 @@ export const MAZE_LEVELS: MazeLevel[] = [
   },
   {
     id: 7,
-    title: "Clockwise Spiral",
+    title: "Descending Stairs",
     description:
-      "Follow the inward clockwise spiral to the goal using at most 4 blocks.",
-    hint: "Inside 'repeat until goal', move forward and check 'if path to the right' then 'turn right' (or use if/else path ahead).",
-    maxBlocks: 4,
+      "Climb down the staircase pattern to the goal within 5 blocks using a repeat until goal loop.",
+    hint: "Inside 'repeat until goal', repeat one staircase step: move forward, turn right, move forward, turn left.",
+    maxBlocks: 5,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 2, 1, 1, 1, 1, 1, 0],
-      [0, 0, 0, 0, 0, 0, 1, 0],
-      [0, 1, 1, 3, 0, 0, 1, 0],
-      [0, 1, 0, 0, 0, 0, 1, 0],
-      [0, 1, 0, 0, 0, 0, 1, 0],
-      [0, 1, 1, 1, 1, 1, 1, 0],
+      [0, 2, 1, 0, 0, 0, 0, 0],
+      [0, 0, 1, 1, 0, 0, 0, 0],
+      [0, 0, 0, 1, 1, 0, 0, 0],
+      [0, 0, 0, 0, 1, 1, 0, 0],
+      [0, 0, 0, 0, 0, 1, 1, 0],
+      [0, 0, 0, 0, 0, 0, 3, 0],
       [0, 0, 0, 0, 0, 0, 0, 0],
     ],
   },
   {
     id: 8,
-    title: "Forked Corridor",
+    title: "Right-Turn Track",
     description:
-      "Ignore the side branches and turn only when blocked ahead. Solve within 5 blocks.",
-    hint: "Inside 'repeat until goal', use 'if path ahead do move forward else turn left'.",
-    maxBlocks: 5,
+      "Use your first conditional sensor block to turn right whenever a side path opens in at most 4 blocks.",
+    hint: "Inside 'repeat until goal', put 'move forward' and 'if path to the right do turn right'.",
+    unlockedBlockNote: "Unlocked: 'if path ... do' conditional block",
+    maxBlocks: 4,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],
-      [0, 1, 1, 1, 1, 1, 0, 0],
-      [0, 1, 0, 1, 0, 1, 0, 0],
-      [0, 1, 0, 0, 0, 1, 0, 0],
-      [0, 1, 1, 3, 0, 1, 1, 0],
-      [0, 0, 0, 0, 0, 1, 0, 0],
       [0, 2, 1, 1, 1, 1, 0, 0],
-      [0, 0, 0, 1, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 3, 1, 1, 1, 1, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
     ],
   },
   {
     id: 9,
+    title: "Left-Turn Spiral",
+    description:
+      "Guide the agent inward around the counter-clockwise spiral using at most 4 blocks.",
+    hint: "Inside 'repeat until goal', move forward and check 'if path to the left do turn left'.",
+    maxBlocks: 4,
+    grid: [
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 1, 1, 1, 1, 1, 1, 0],
+      [0, 1, 0, 0, 0, 0, 1, 0],
+      [0, 1, 0, 0, 0, 0, 1, 0],
+      [0, 1, 1, 1, 3, 0, 1, 0],
+      [0, 0, 0, 0, 0, 0, 1, 0],
+      [0, 2, 1, 1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+    ],
+  },
+  {
+    id: 10,
     title: "Winding Canyon",
     description:
       "Navigate a winding path with both left and right corners inside a 6-block budget.",
@@ -171,11 +195,84 @@ export const MAZE_LEVELS: MazeLevel[] = [
     ],
   },
   {
-    id: 10,
-    title: "The Labyrinth",
+    id: 11,
+    title: "Forked Hallway",
     description:
-      "Solve the branching labyrinth with a wall-following repeat until algorithm using at most 7 blocks.",
-    hint: "Follow a wall inside 'repeat until goal': check 'if path to the left' (turn left), then 'if path ahead' (move forward) 'else' (turn right).",
+      "Ignore dead-end side branches and turn left only when blocked ahead. Solve within 5 blocks.",
+    hint: "Inside 'repeat until goal', use 'if path ahead do move forward else turn left'.",
+    unlockedBlockNote: "Unlocked: 'if path ... do ... else' block",
+    maxBlocks: 5,
+    grid: [
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 1, 1, 1, 1, 1, 0, 0],
+      [0, 1, 0, 1, 0, 1, 0, 0],
+      [0, 1, 0, 0, 0, 1, 0, 0],
+      [0, 1, 1, 3, 0, 1, 1, 0],
+      [0, 0, 0, 0, 0, 1, 0, 0],
+      [0, 2, 1, 1, 1, 1, 0, 0],
+      [0, 0, 0, 1, 0, 0, 0, 0],
+    ],
+  },
+  {
+    id: 12,
+    title: "Decoy Crossroads",
+    description:
+      "Walk past false side openings along this inward clockwise spiral and turn right only at walls in 5 blocks.",
+    hint: "Inside 'repeat until goal', use 'if path ahead do move forward else turn right'.",
+    maxBlocks: 5,
+    grid: [
+      [0, 0, 0, 1, 0, 0, 0, 0],
+      [0, 2, 1, 1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 1, 0, 1, 0],
+      [0, 1, 1, 3, 0, 1, 1, 0],
+      [1, 1, 0, 0, 0, 0, 1, 1],
+      [0, 1, 0, 1, 0, 0, 1, 0],
+      [0, 1, 1, 1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 1, 0, 0, 0],
+    ],
+  },
+  {
+    id: 13,
+    title: "Split-Choice Corridor",
+    description:
+      "Keep walking straight past decoy side tunnels, and pick between left or right when a wall blocks you ahead.",
+    hint: "Inside 'repeat until goal': 'if path ahead do move forward else { if path to the left do turn left else turn right }'.",
+    maxBlocks: 7,
+    grid: [
+      [0, 0, 1, 0, 0, 0, 0, 0],
+      [0, 2, 1, 1, 0, 0, 0, 0],
+      [0, 0, 0, 1, 0, 1, 0, 0],
+      [0, 0, 0, 1, 1, 1, 1, 0],
+      [0, 0, 0, 0, 0, 0, 1, 0],
+      [0, 0, 1, 1, 1, 1, 1, 0],
+      [0, 0, 1, 0, 0, 1, 0, 0],
+      [0, 0, 1, 1, 1, 3, 0, 0],
+    ],
+  },
+  {
+    id: 14,
+    title: "Branching Cavern",
+    description:
+      "Escape a cavern filled with branching dead ends using a wall-following strategy in at most 7 blocks.",
+    hint: "Follow the right wall inside 'repeat until goal': check 'if path to the right' (turn right), then 'if path ahead' (move forward) 'else' (turn left), or hug the left wall.",
+    maxBlocks: 7,
+    grid: [
+      [0, 0, 0, 0, 0, 0, 0, 0],
+      [0, 1, 1, 1, 0, 1, 1, 0],
+      [0, 1, 0, 1, 0, 1, 0, 0],
+      [0, 1, 0, 1, 1, 1, 0, 0],
+      [0, 1, 0, 0, 0, 1, 0, 0],
+      [0, 2, 1, 1, 0, 1, 3, 0],
+      [0, 0, 0, 1, 0, 0, 0, 0],
+      [0, 0, 0, 0, 0, 0, 0, 0],
+    ],
+  },
+  {
+    id: 15,
+    title: "Grand Labyrinth",
+    description:
+      "Solve the final branching labyrinth with a compact wall-following algorithm using at most 7 blocks.",
+    hint: "Hug the left wall inside 'repeat until goal': check 'if path to the left' (turn left), then 'if path ahead' (move forward) 'else' (turn right).",
     maxBlocks: 7,
     grid: [
       [0, 0, 0, 0, 0, 0, 0, 0],

@@ -2,8 +2,8 @@ import React, { useEffect, useImperativeHandle, useRef } from "react";
 import * as Blockly from "blockly";
 import { javascriptGenerator } from "blockly/javascript";
 import {
+  getMazeToolbox,
   MAZE_DARK_THEME,
-  MAZE_TOOLBOX,
   registerMazeBlocks,
 } from "@/lib/maze/blocks";
 import {
@@ -97,7 +97,7 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
     registerMazeBlocks();
 
     const workspace = Blockly.inject(blocklyDivRef.current, {
-      toolbox: MAZE_TOOLBOX,
+      toolbox: getMazeToolbox(levelRef.current),
       theme: MAZE_DARK_THEME,
       renderer: "zelos",
       trashcan: true,
@@ -131,7 +131,7 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
       isLoadingWorkspaceRef,
     );
     workspace.options.maxBlocks = maxBlocksRef.current ?? Infinity;
-    workspace.updateToolbox(MAZE_TOOLBOX);
+    workspace.updateToolbox(getMazeToolbox(levelRef.current));
 
     const handleWorkspaceChange = (event: Blockly.Events.Abstract) => {
       const count = workspace.getAllBlocks(false).length;
@@ -168,7 +168,7 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
       workspace.options.maxBlocks = Infinity;
       loadWorkspaceForLevel(workspace, level, isLoadingWorkspaceRef);
       workspace.options.maxBlocks = maxBlocks ?? Infinity;
-      workspace.updateToolbox(MAZE_TOOLBOX);
+      workspace.updateToolbox(getMazeToolbox(level));
     }
   }, [level, maxBlocks]);
 
@@ -179,9 +179,9 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
     <div className="lg:col-span-7 rounded-xl border border-zinc-800 bg-zinc-900/60 overflow-hidden flex flex-col min-h-[520px]">
       <div className="px-4 py-3 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between gap-2 text-xs font-mono">
         <div className="flex items-center gap-2 text-zinc-300 min-w-0">
-          <Blocks className="size-3.5 text-emerald-400 shrink-0" />
+          <Blocks className="size-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
           <span className="truncate">maze_solution.blocks</span>
-          <span className="text-zinc-600">|</span>
+          <span className="text-zinc-500">|</span>
           {maxBlocks !== null ? (
             <div className="flex items-center gap-2">
               <span
@@ -209,16 +209,16 @@ export const MazeEditor: React.FC<MazeEditorProps> = ({
         <button
           type="button"
           onClick={onClear}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[30px] px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         >
-          <Trash2 className="size-3" />
+          <Trash2 className="size-3" aria-hidden="true" />
           <span>Clear</span>
         </button>
       </div>
 
       <div
         ref={blocklyDivRef}
-        className="flex-1 w-full min-h-[470px]"
+        className="relative isolate z-0 flex-1 w-full min-h-[470px]"
         aria-label="Blockly Workspace"
       />
     </div>

@@ -262,6 +262,7 @@ const MazeScreen: React.FC = () => {
               steps={steps}
               blockCount={blockCount}
               maxBlocks={currentLevel.maxBlocks}
+              unlockedBlockNote={currentLevel.unlockedBlockNote}
               hint={currentLevel.hint}
               showHint={showHint}
               errorMsg={errorMsg}

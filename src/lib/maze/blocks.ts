@@ -136,17 +136,53 @@ export const registerMazeBlocks = () => {
   };
 };
 
-export const MAZE_TOOLBOX: Blockly.utils.toolbox.ToolboxDefinition = {
-  kind: "flyoutToolbox",
-  contents: [
+/**
+ * Progressive kid-friendly toolbox that reveals only the blocks needed
+ * for the current Maze level while keeping flyoutToolbox structure consistent.
+ */
+export const getMazeToolbox = (
+  level: number,
+): Blockly.utils.toolbox.ToolboxDefinition => {
+  const contents: Blockly.utils.toolbox.FlyoutItemInfo[] = [
     { kind: "block", type: "maze_moveForward" },
-    { kind: "block", type: "maze_turn", fields: { DIR: "turnLeft" } },
-    { kind: "block", type: "maze_turn", fields: { DIR: "turnRight" } },
-    { kind: "block", type: "maze_forever" },
-    { kind: "block", type: "maze_if" },
-    { kind: "block", type: "maze_ifElse" },
-  ],
+  ];
+
+  if (level >= 3) {
+    contents.push({
+      kind: "block",
+      type: "maze_turn",
+      fields: { DIR: "turnLeft" },
+    });
+  }
+
+  if (level >= 2) {
+    contents.push({
+      kind: "block",
+      type: "maze_turn",
+      fields: { DIR: "turnRight" },
+    });
+  }
+
+  if (level >= 5) {
+    contents.push({ kind: "block", type: "maze_forever" });
+  }
+
+  if (level >= 8) {
+    contents.push({ kind: "block", type: "maze_if" });
+  }
+
+  if (level >= 11) {
+    contents.push({ kind: "block", type: "maze_ifElse" });
+  }
+
+  return {
+    kind: "flyoutToolbox",
+    contents,
+  };
 };
+
+export const MAZE_TOOLBOX: Blockly.utils.toolbox.ToolboxDefinition =
+  getMazeToolbox(15);
 
 export const MAZE_DARK_THEME = Blockly.Theme.defineTheme("mazeDark", {
   name: "mazeDark",

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Flag,
   HelpCircle,
+  Sparkles,
 } from "lucide-react";
 
 interface MazeStatusPanelProps {
@@ -16,6 +17,7 @@ interface MazeStatusPanelProps {
   steps: number;
   blockCount: number;
   maxBlocks: number | null;
+  unlockedBlockNote?: string;
   hint: string;
   showHint: boolean;
   errorMsg: string | null;
@@ -31,6 +33,7 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
   steps,
   blockCount,
   maxBlocks,
+  unlockedBlockNote,
   hint,
   showHint,
   errorMsg,
@@ -39,6 +42,12 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
 }) => {
   return (
     <>
+      {unlockedBlockNote && (
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 flex items-center gap-2 text-xs text-emerald-300 font-mono">
+          <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{unlockedBlockNote}</span>
+        </div>
+      )}
       {/* Completion Banner */}
       {isGoalReached && !isRunning && (
         <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-center justify-between gap-4">
@@ -59,10 +68,10 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
             <button
               type="button"
               onClick={onNextLevel}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               <span>Next</span>
-              <ChevronRight className="size-3.5" />
+              <ChevronRight className="size-3.5" aria-hidden="true" />
             </button>
           )}
         </div>

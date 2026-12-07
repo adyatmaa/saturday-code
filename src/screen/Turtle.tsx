@@ -299,6 +299,7 @@ const TurtleScreen: React.FC = () => {
               blockCount={blockCount}
               errorMsg={errorMsg}
               checkColour={currentQuestion.checkColour}
+              unlockedBlockNote={currentQuestion.unlockedBlockNote}
               hint={currentQuestion.hint}
               showHint={showHint}
               onToggleHint={() => setShowHint((prev) => !prev)}

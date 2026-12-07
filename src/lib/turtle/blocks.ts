@@ -209,88 +209,111 @@ export const registerTurtleBlocks = () => {
 };
 
 /**
- * Categorized Blockly Turtle toolbox.
- * Intentionally excludes custom function/procedure blocks so users solve
- * levels strictly through the Blockly Turtle API.
+ * Progressive categorized Blockly Turtle toolbox.
+ * Reveals only the categories and blocks needed up to the current level,
+ * and excludes procedure blocks so learners use the Turtle API directly.
  */
-export const TURTLE_TOOLBOX: Blockly.utils.toolbox.ToolboxDefinition = {
-  kind: "categoryToolbox",
-  contents: [
+export const getTurtleToolbox = (
+  level: number,
+): Blockly.utils.toolbox.ToolboxDefinition => {
+  const turtleBlocks: Blockly.utils.toolbox.BlockInfo[] = [
+    {
+      kind: "block",
+      type: "turtle_move",
+      fields: { DIR: "moveForward" },
+      inputs: {
+        VALUE: {
+          shadow: {
+            type: "math_number",
+            fields: { NUM: 100 },
+          },
+        },
+      },
+    },
+  ];
+
+  if (level >= 12) {
+    turtleBlocks.push({
+      kind: "block",
+      type: "turtle_move",
+      fields: { DIR: "moveBackward" },
+      inputs: {
+        VALUE: {
+          shadow: {
+            type: "math_number",
+            fields: { NUM: 50 },
+          },
+        },
+      },
+    });
+  }
+
+  if (level >= 2) {
+    turtleBlocks.push({
+      kind: "block",
+      type: "turtle_turn",
+      fields: { DIR: "turnRight" },
+      inputs: {
+        VALUE: {
+          shadow: {
+            type: "math_number",
+            fields: { NUM: 90 },
+          },
+        },
+      },
+    });
+  }
+
+  if (level >= 3) {
+    turtleBlocks.push({
+      kind: "block",
+      type: "turtle_turn",
+      fields: { DIR: "turnLeft" },
+      inputs: {
+        VALUE: {
+          shadow: {
+            type: "math_number",
+            fields: { NUM: 90 },
+          },
+        },
+      },
+    });
+  }
+
+  if (level >= 7) {
+    turtleBlocks.push(
+      {
+        kind: "block",
+        type: "turtle_pen",
+        fields: { STATE: "penUp" },
+      },
+      {
+        kind: "block",
+        type: "turtle_pen",
+        fields: { STATE: "penDown" },
+      },
+    );
+  }
+
+  if (level >= 12) {
+    turtleBlocks.push({
+      kind: "block",
+      type: "turtle_visibility",
+      fields: { STATE: "hideTurtle" },
+    });
+  }
+
+  const categories: Blockly.utils.toolbox.ToolboxItemInfo[] = [
     {
       kind: "category",
       name: "Turtle",
       colour: "#10b981",
-      contents: [
-        {
-          kind: "block",
-          type: "turtle_move",
-          fields: { DIR: "moveForward" },
-          inputs: {
-            VALUE: {
-              shadow: {
-                type: "math_number",
-                fields: { NUM: 100 },
-              },
-            },
-          },
-        },
-        {
-          kind: "block",
-          type: "turtle_move",
-          fields: { DIR: "moveBackward" },
-          inputs: {
-            VALUE: {
-              shadow: {
-                type: "math_number",
-                fields: { NUM: 50 },
-              },
-            },
-          },
-        },
-        {
-          kind: "block",
-          type: "turtle_turn",
-          fields: { DIR: "turnRight" },
-          inputs: {
-            VALUE: {
-              shadow: {
-                type: "math_number",
-                fields: { NUM: 90 },
-              },
-            },
-          },
-        },
-        {
-          kind: "block",
-          type: "turtle_turn",
-          fields: { DIR: "turnLeft" },
-          inputs: {
-            VALUE: {
-              shadow: {
-                type: "math_number",
-                fields: { NUM: 90 },
-              },
-            },
-          },
-        },
-        {
-          kind: "block",
-          type: "turtle_pen",
-          fields: { STATE: "penUp" },
-        },
-        {
-          kind: "block",
-          type: "turtle_pen",
-          fields: { STATE: "penDown" },
-        },
-        {
-          kind: "block",
-          type: "turtle_visibility",
-          fields: { STATE: "hideTurtle" },
-        },
-      ],
+      contents: turtleBlocks,
     },
-    {
+  ];
+
+  if (level >= 4) {
+    categories.push({
       kind: "category",
       name: "Loops",
       colour: "#0ea5e9",
@@ -308,37 +331,48 @@ export const TURTLE_TOOLBOX: Blockly.utils.toolbox.ToolboxDefinition = {
           },
         },
       ],
-    },
-    {
-      kind: "category",
-      name: "Colour",
-      colour: "#f59e0b",
-      contents: [
-        {
-          kind: "block",
-          type: "turtle_colour",
-          fields: { COLOUR: "#facc15" },
-        },
-        {
-          kind: "block",
-          type: "turtle_colour",
-          fields: { COLOUR: "#ffffff" },
-        },
-        {
-          kind: "block",
-          type: "turtle_width",
-          inputs: {
-            WIDTH: {
-              shadow: {
-                type: "math_number",
-                fields: { NUM: 5 },
-              },
+    });
+  }
+
+  if (level >= 9) {
+    const colourBlocks: Blockly.utils.toolbox.BlockInfo[] = [
+      {
+        kind: "block",
+        type: "turtle_colour",
+        fields: { COLOUR: "#facc15" },
+      },
+      {
+        kind: "block",
+        type: "turtle_colour",
+        fields: { COLOUR: "#ffffff" },
+      },
+    ];
+
+    if (level >= 11) {
+      colourBlocks.push({
+        kind: "block",
+        type: "turtle_width",
+        inputs: {
+          WIDTH: {
+            shadow: {
+              type: "math_number",
+              fields: { NUM: 5 },
             },
           },
         },
-      ],
-    },
-    {
+      });
+    }
+
+    categories.push({
+      kind: "category",
+      name: "Colour",
+      colour: "#f59e0b",
+      contents: colourBlocks,
+    });
+  }
+
+  if (level >= 12) {
+    categories.push({
       kind: "category",
       name: "Math",
       colour: "#6366f1",
@@ -368,9 +402,17 @@ export const TURTLE_TOOLBOX: Blockly.utils.toolbox.ToolboxDefinition = {
           },
         },
       ],
-    },
-  ],
+    });
+  }
+
+  return {
+    kind: "categoryToolbox",
+    contents: categories,
+  };
 };
+
+export const TURTLE_TOOLBOX: Blockly.utils.toolbox.ToolboxDefinition =
+  getTurtleToolbox(15);
 
 export const TURTLE_DARK_THEME = Blockly.Theme.defineTheme("turtleDark", {
   name: "turtleDark",

@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronRight,
   HelpCircle,
+  Sparkles,
 } from "lucide-react";
 
 interface TurtleStatusPanelProps {
@@ -14,6 +15,7 @@ interface TurtleStatusPanelProps {
   blockCount: number;
   errorMsg: string | null;
   checkColour: boolean;
+  unlockedBlockNote?: string;
   hint: string;
   showHint: boolean;
   onToggleHint: () => void;
@@ -28,6 +30,7 @@ export const TurtleStatusPanel: React.FC<TurtleStatusPanelProps> = ({
   blockCount,
   errorMsg,
   checkColour,
+  unlockedBlockNote,
   hint,
   showHint,
   onToggleHint,
@@ -35,6 +38,12 @@ export const TurtleStatusPanel: React.FC<TurtleStatusPanelProps> = ({
 }) => {
   return (
     <>
+      {unlockedBlockNote && (
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 flex items-center gap-2 text-xs text-emerald-300 font-mono">
+          <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{unlockedBlockNote}</span>
+        </div>
+      )}
       {/* Completion Banner */}
       {isSolved && (
         <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-center justify-between gap-4">
@@ -58,7 +67,7 @@ export const TurtleStatusPanel: React.FC<TurtleStatusPanelProps> = ({
             <button
               type="button"
               onClick={onNextLevel}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             >
               <span>Next</span>
               <ChevronRight className="size-3.5" aria-hidden="true" />

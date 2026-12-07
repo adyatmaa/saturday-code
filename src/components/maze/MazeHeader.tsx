@@ -22,10 +22,10 @@ export const MazeHeader: React.FC<MazeHeaderProps> = ({
     <div className="border-b border-zinc-800 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
       <div className="space-y-2">
         <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-zinc-800 bg-zinc-900/90 text-xs font-mono text-zinc-300">
-          <MapIcon className="size-3.5 text-emerald-400" />
+          <MapIcon className="size-3.5 text-emerald-400" aria-hidden="true" />
           <span>LOG-101</span>
-          <span className="text-zinc-600">/</span>
-          <span className="text-zinc-400">
+          <span className="text-zinc-500">/</span>
+          <span className="text-zinc-300">
             Level {String(levelIndex + 1).padStart(2, "0")} of {totalLevels}
           </span>
         </div>
@@ -53,12 +53,12 @@ export const MazeHeader: React.FC<MazeHeaderProps> = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectLevel(idx)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-mono text-xs border transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] px-2.5 py-1.5 rounded-md font-mono text-xs border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 ${
                 isActive
                   ? "bg-emerald-500 border-emerald-500 text-zinc-950 font-semibold"
                   : isCompleted
                     ? "bg-zinc-900/90 border-emerald-500/40 text-emerald-300 hover:border-emerald-400"
-                    : "bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:border-zinc-700"
+                    : "bg-zinc-900/70 border-zinc-700 text-zinc-300 hover:text-zinc-100 hover:border-zinc-500"
               }`}
             >
               <span>L{String(idx + 1).padStart(2, "0")}</span>
