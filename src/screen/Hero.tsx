@@ -25,6 +25,10 @@ import {
   hasAnyPotionProgress,
   resetAllPotionProgress,
 } from "@/lib/potion/storage";
+import {
+  hasAnyChefProgress,
+  resetAllChefProgress,
+} from "@/lib/chef/storage";
 import { ArrowUpRight, Compass, Play } from "lucide-react";
 
 export const Hero: React.FC = () => {
@@ -39,7 +43,8 @@ export const Hero: React.FC = () => {
       hasAnyMazeProgress() ||
       hasAnyTurtleProgress() ||
       hasAnySorterProgress() ||
-      hasAnyPotionProgress(),
+      hasAnyPotionProgress() ||
+      hasAnyChefProgress(),
   );
 
   const handleResetAllProgress = () => {
@@ -47,6 +52,7 @@ export const Hero: React.FC = () => {
     resetAllTurtleProgress();
     resetAllSorterProgress();
     resetAllPotionProgress();
+    resetAllChefProgress();
     setFinishedMazeLevels([]);
     setFinishedTurtleLevels([]);
     setHasSavedProgress(false);

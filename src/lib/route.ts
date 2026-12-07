@@ -1,5 +1,6 @@
 import RootLayout from "@/RootLayout";
 import { Catalog } from "@/screen/Catalog";
+import ChefScreen from "@/screen/Chef";
 import { Hero } from "@/screen/Hero";
 import MazeScreen from "@/screen/Maze";
 import Playground from "@/screen/Playground";
@@ -40,6 +41,10 @@ export const router = createBrowserRouter([
       {
         path: "/potion/:level?",
         Component: PotionScreen,
+      },
+      {
+        path: "/chef/:level?",
+        Component: ChefScreen,
       },
     ],
   },

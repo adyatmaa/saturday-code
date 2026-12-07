@@ -1,6 +1,8 @@
 export { cn } from "cn";
 
 import { type ComponentType } from "react";
+import { CHEF_LEVELS } from "@/lib/chef/levels";
+import { getFinishedChefLevels } from "@/lib/chef/storage";
 import { MAZE_LEVELS } from "@/lib/maze/map";
 import { getFinishedMazeLevels } from "@/lib/maze/storage";
 import { POTION_LEVELS } from "@/lib/potion/levels";
@@ -11,7 +13,7 @@ import { TURTLE_QUESTIONS } from "@/lib/turtle/question";
 import { getFinishedTurtleLevels } from "@/lib/turtle/storage";
 import {
   Binary,
-  Cpu,
+  ChefHat,
   Database,
   FlaskConical,
   GitBranch,
@@ -136,6 +138,24 @@ export const TRACKS: Track[] = [
     url: "/potion",
   },
   {
+    id: "robot-chef",
+    code: "FUN-105",
+    title: "Robot Chef Kitchen",
+    category: "Core Logic",
+    description:
+      "Define reusable recipe functions, compose helpers inside helpers, pass input parameters, and calculate return values.",
+    context:
+      "You are the head programmer of a busy robot kitchen. Write reusable recipe functions with custom inputs and price calculations so your robot serves every customer ticket on time.",
+    exercisesCount: CHEF_LEVELS.length,
+    estimatedHours: "2.5h",
+    difficulty: "Beginner",
+    runtime: "Blockly / JS",
+    icon: ChefHat,
+    topics: ["Functions", "Parameters", "Return Values"],
+    accessiblity: true,
+    url: "/chef",
+  },
+  {
     id: "arrays-buffers",
     code: "ARR-201",
     title: "Maze (Text-Code)",
@@ -168,22 +188,6 @@ export const TRACKS: Track[] = [
     accessiblity: false,
   },
   {
-    id: "concurrency",
-    code: "ASY-301",
-    title: "Concurrency & Event Loops",
-    category: "Systems",
-    description:
-      "Microtask queues, race hazard identification, non-blocking asynchronous locks, and backpressure.",
-    context: "",
-    exercisesCount: 18,
-    estimatedHours: "4.0h",
-    difficulty: "Advanced",
-    runtime: "Async WASM",
-    icon: Cpu,
-    topics: ["Microtask Loop", "Mutex Locking", "Backpressure"],
-    accessiblity: false,
-  },
-  {
     id: "state-machines",
     code: "AUT-302",
     title: "State Machines & Parsers",
@@ -211,6 +215,7 @@ export const getTracksWithProgress = (): Track[] => {
     "primitive-data": getFinishedTurtleLevels().length,
     "conveyor-sorter": getFinishedSorterLevels().length,
     "potion-lab": getFinishedPotionLevels().length,
+    "robot-chef": getFinishedChefLevels().length,
   };
 
   return TRACKS.map((track) => {
