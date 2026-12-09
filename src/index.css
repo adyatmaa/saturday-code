@@ -366,6 +366,50 @@
   animation: chef-coin-drop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes hero-slide-from-right {
+  0% {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-slide-from-left {
+  0% {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-turtle-draw {
+  0% {
+    stroke-dashoffset: 460;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-slide-from-right {
+  animation: hero-slide-from-right 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-slide-from-left {
+  animation: hero-slide-from-left 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-turtle-draw {
+  stroke-dasharray: 460;
+  animation: hero-turtle-draw 1.6s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .potion-stream-active,
   .potion-bubble,
@@ -377,7 +421,14 @@
   .chef-serve-slide,
   .chef-plate-enter,
   .chef-receipt-print,
-  .chef-coin-drop {
+  .chef-coin-drop,
+  .hero-slide-from-right,
+  .hero-slide-from-left,
+  .hero-turtle-draw {
     animation: none !important;
+  }
+
+  .hero-turtle-draw {
+    stroke-dashoffset: 0 !important;
   }
 }

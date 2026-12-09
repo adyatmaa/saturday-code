@@ -88,19 +88,12 @@ export const Catalog: React.FC = () => {
           </div>
 
           {/* Quick Counter Metric */}
-          <div className="flex items-center gap-6 text-xs font-mono text-zinc-400 border-l border-zinc-800/80 pl-6 shrink-0 hidden md:flex">
+          <div className="flex items-center gap-6 text-xs font-mono text-zinc-400 border-x border-zinc-800/80 px-6 shrink-0 hidden md:flex">
             <div>
               <div className="text-xl font-bold text-zinc-100 font-sans">
                 {totalExercises}
               </div>
               <div className="text-zinc-400 mt-0.5">Total Exercises</div>
-            </div>
-            <div className="h-8 w-px bg-zinc-800"></div>
-            <div>
-              <div className="text-xl font-bold text-emerald-400 font-sans">
-                100%
-              </div>
-              <div className="text-zinc-400 mt-0.5">In-Browser WASM</div>
             </div>
           </div>
         </div>

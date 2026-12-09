@@ -3,7 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   ChevronRight,
-  HelpCircle,
+  // HelpCircle,
   Sparkles,
 } from "lucide-react";
 
@@ -18,7 +18,7 @@ interface TurtleStatusPanelProps {
   unlockedBlockNote?: string;
   hint: string;
   showHint: boolean;
-  onToggleHint: () => void;
+  // onToggleHint: () => void;
   onNextLevel: () => void;
 }
 
@@ -33,7 +33,7 @@ export const TurtleStatusPanel: React.FC<TurtleStatusPanelProps> = ({
   unlockedBlockNote,
   hint,
   showHint,
-  onToggleHint,
+  // onToggleHint,
   onNextLevel,
 }) => {
   return (
@@ -96,14 +96,14 @@ export const TurtleStatusPanel: React.FC<TurtleStatusPanelProps> = ({
               : "Verification: Shape match"}
           </span>
 
-          <button
+          {/* <button
             type="button"
             onClick={onToggleHint}
             className="inline-flex items-center gap-1.5 text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded px-1.5 py-0.5"
           >
             <HelpCircle className="size-3.5" aria-hidden="true" />
             <span>{showHint ? "Hide Hint" : "Show Hint"}</span>
-          </button>
+          </button> */}
         </div>
 
         {showHint && (

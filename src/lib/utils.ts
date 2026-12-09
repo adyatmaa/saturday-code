@@ -12,14 +12,14 @@ import { getFinishedSorterLevels } from "@/lib/sorter/storage";
 import { TURTLE_QUESTIONS } from "@/lib/turtle/question";
 import { getFinishedTurtleLevels } from "@/lib/turtle/storage";
 import {
-  Binary,
   ChefHat,
   Database,
   FlaskConical,
-  GitBranch,
   Layers,
   SlidersHorizontal,
   Terminal,
+  Footprints,
+  PencilSparkles
 } from "lucide-react";
 
 export type TrackCategory =
@@ -75,10 +75,10 @@ export const TRACKS: Track[] = [
     context:
       "You are a scout running an obstacle maze with one goal: reach the finish flag. Guide your character through corridors and sharp corners without bumping into a wall.",
     exercisesCount: MAZE_LEVELS.length,
-    estimatedHours: "2.0h",
+    estimatedHours: "1.0h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
-    icon: GitBranch,
+    icon: Footprints,
     topics: ["Sequencing", "Loops", "Path Conditionals"],
     accessiblity: true,
     url: "/catalog/maze",
@@ -93,10 +93,10 @@ export const TRACKS: Track[] = [
     context:
       "You are an illustrator commanding a drawing turtle on a blank canvas. Move it forward and turn at exact angles to sketch target shapes like staircases and five-pointed stars.",
     exercisesCount: TURTLE_QUESTIONS.length,
-    estimatedHours: "2.0h",
+    estimatedHours: "1.0h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
-    icon: Binary,
+    icon: PencilSparkles,
     topics: ["Geometry", "Loops & Angles", "Canvas Drawing"],
     accessiblity: true,
     url: "/catalog/turtle",
@@ -111,7 +111,7 @@ export const TRACKS: Track[] = [
     context:
       "You run the sorting line at a busy parcel depot. Check each package rolling down the conveyor belt for its color, weight, or warning tag, then send it to the right bin before the next box arrives.",
     exercisesCount: SORTER_LEVELS.length,
-    estimatedHours: "2.0h",
+    estimatedHours: "1.0h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
     icon: SlidersHorizontal,
@@ -129,7 +129,7 @@ export const TRACKS: Track[] = [
     context:
       "You are an apprentice alchemist working at the Potion Lab bench. Name your own variable beakers to hold and update liquid amounts, then pour the exact milliliters each customer order asks for.",
     exercisesCount: POTION_LEVELS.length,
-    estimatedHours: "2.0h",
+    estimatedHours: "1.0h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
     icon: FlaskConical,
@@ -147,7 +147,7 @@ export const TRACKS: Track[] = [
     context:
       "You are the head programmer of a busy robot kitchen. Write reusable recipe functions with custom inputs and price calculations so your robot serves every customer ticket on time.",
     exercisesCount: CHEF_LEVELS.length,
-    estimatedHours: "2.5h",
+    estimatedHours: "1.5h",
     difficulty: "Beginner",
     runtime: "Blockly / JS",
     icon: ChefHat,
@@ -163,8 +163,8 @@ export const TRACKS: Track[] = [
     description:
       "In-place partition techniques, sliding-window buffers, dynamic array growth, and cache locality.",
     context: "",
-    exercisesCount: 20,
-    estimatedHours: "3.5h",
+    exercisesCount: 0,
+    estimatedHours: "1.5h",
     difficulty: "Intermediate",
     runtime: "TypeScript",
     icon: Layers,
@@ -179,8 +179,8 @@ export const TRACKS: Track[] = [
     description:
       "Collision mitigation, Robin Hood hashing schemes, amortized insertion models, and LRU eviction.",
     context: "",
-    exercisesCount: 18,
-    estimatedHours: "3.0h",
+    exercisesCount: 0,
+    estimatedHours: "1.0h",
     difficulty: "Intermediate",
     runtime: "TypeScript",
     icon: Database,
@@ -195,8 +195,8 @@ export const TRACKS: Track[] = [
     description:
       "Deterministic finite automata, streaming tokenizers, recursive descent syntax trees, and stack machines.",
     context: "",
-    exercisesCount: 24,
-    estimatedHours: "5.0h",
+    exercisesCount: 0,
+    estimatedHours: "2.0h",
     difficulty: "Advanced",
     runtime: "TypeScript / WASM",
     icon: Terminal,

@@ -16,7 +16,6 @@ const RootLayout = () => {
           to="/"
           className="font-bold text-base tracking-tight text-white flex items-center gap-2.5"
         >
-          {/* <span className="size-2.5 animate-pulse rounded-sm bg-emerald-500 inline-block shadow-sm"></span> */}
           <span className="relative flex size-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full size-2.5 bg-emerald-500"></span>

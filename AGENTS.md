@@ -15,4 +15,4 @@
 
 ## Protected Scaffolding (Strict Do Not)
 - **Do Not** use `npm` or `yarn`; always use `pnpm`.
-- **Do Not** make an own components; always use Base UI primitives.
+- **Do Not** make a custom components; always use Base UI primitives.

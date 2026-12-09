@@ -1,118 +1,105 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useImperativeHandle, useRef } from "react";
 import * as Blockly from "blockly";
 import { javascriptGenerator } from "blockly/javascript";
+import {
+  PLAYGROUND_DARK_THEME,
+  PLAYGROUND_TOOLBOX,
+} from "@/lib/playground/blocks";
+
+export interface BlocklyWorkspaceHandle {
+  clear: () => void;
+}
 
 interface BlocklyWorkspaceProps {
   onCodeChange?: (code: string) => void;
+  onBlockCountChange?: (count: number) => void;
+  workspaceRef?: React.Ref<BlocklyWorkspaceHandle>;
 }
+
+const countUserBlocks = (workspace: Blockly.WorkspaceSvg): number =>
+  workspace.getAllBlocks(false).filter((block) => !block.isShadow()).length;
 
 export const BlocklyWorkspace: React.FC<BlocklyWorkspaceProps> = ({
   onCodeChange,
+  onBlockCountChange,
+  workspaceRef,
 }) => {
-  const blocklyDiv = useRef<HTMLDivElement>(null);
+  const blocklyDiv = useRef<HTMLDivElement | null>(null);
   const primaryWorkspace = useRef<Blockly.WorkspaceSvg | null>(null);
+  const onCodeChangeRef = useRef(onCodeChange);
+  const onBlockCountChangeRef = useRef(onBlockCountChange);
 
   useEffect(() => {
-    if (!blocklyDiv.current) return;
+    onCodeChangeRef.current = onCodeChange;
+  }, [onCodeChange]);
 
-    // 1. Definisikan Toolbox (kategori & jenis blok)
-    const toolbox: Blockly.utils.toolbox.ToolboxDefinition = {
-      kind: "categoryToolbox",
-      contents: [
-        {
-          kind: "category",
-          name: "Logic",
-          colour: "#5b80a5",
-          contents: [
-            { kind: "block", type: "controls_if" },
-            { kind: "block", type: "logic_compare" },
-            { kind: "block", type: "logic_operation" },
-            { kind: "block", type: "logic_boolean" },
-          ],
-        },
-        {
-          kind: "category",
-          name: "Loops",
-          colour: "#5ba55b",
-          contents: [
-            { kind: "block", type: "controls_repeat_ext" },
-            { kind: "block", type: "controls_whileUntil" },
-          ],
-        },
-        {
-          kind: "category",
-          name: "Math",
-          colour: "#5b67a5",
-          contents: [
-            {
-              kind: "block",
-              type: "math_number",
-              fields: {
-                NUM: 5,
-              },
-            },
-            { kind: "block", type: "math_arithmetic" },
-          ],
-        },
-        {
-          kind: "category",
-          name: "Text",
-          colour: "#5ba58c",
-          contents: [
-            { kind: "block", type: "text" },
-            { kind: "block", type: "text_print" },
-          ],
-        },
-      ],
-    };
+  useEffect(() => {
+    onBlockCountChangeRef.current = onBlockCountChange;
+  }, [onBlockCountChange]);
 
-    // 2. Inject Blockly ke elemen DIV
-    primaryWorkspace.current = Blockly.inject(blocklyDiv.current, {
-      toolbox: toolbox,
+  useImperativeHandle(
+    workspaceRef,
+    () => ({
+      clear: () => {
+        primaryWorkspace.current?.clear();
+      },
+    }),
+    [],
+  );
+
+  useEffect(() => {
+    const container = blocklyDiv.current;
+    if (!container) return;
+
+    const workspace = Blockly.inject(container, {
+      toolbox: PLAYGROUND_TOOLBOX,
+      theme: PLAYGROUND_DARK_THEME,
+      renderer: "zelos",
       grid: {
-        spacing: 20,
+        spacing: 24,
         length: 3,
-        colour: "#ccc",
+        colour: "#27272a",
         snap: true,
       },
       trashcan: true,
       zoom: {
         controls: true,
         wheel: true,
-        startScale: 1.0,
-        maxScale: 3,
-        minScale: 0.3,
-        scaleSpeed: 1.2,
+        startScale: 0.95,
+        maxScale: 2.5,
+        minScale: 0.4,
+        scaleSpeed: 1.15,
       },
     });
 
-    // 3. Listener saat ada perubahan pada susunan blok
+    primaryWorkspace.current = workspace;
+
     const handleWorkspaceChange = () => {
-      if (primaryWorkspace.current) {
-        // Generate kode JavaScript dari blok
-        const code = javascriptGenerator.workspaceToCode(
-          primaryWorkspace.current,
-        );
-        if (onCodeChange) {
-          onCodeChange(code);
-        }
-      }
+      const code = javascriptGenerator.workspaceToCode(workspace);
+      onCodeChangeRef.current?.(code);
+      onBlockCountChangeRef.current?.(countUserBlocks(workspace));
     };
 
-    primaryWorkspace.current.addChangeListener(handleWorkspaceChange);
+    workspace.addChangeListener(handleWorkspaceChange);
 
-    // 4. Cleanup saat komponen unmount
+    const resizeObserver = new ResizeObserver(() => {
+      Blockly.svgResize(workspace);
+    });
+    resizeObserver.observe(container);
+
     return () => {
-      if (primaryWorkspace.current) {
-        primaryWorkspace.current.dispose();
-      }
+      resizeObserver.disconnect();
+      workspace.removeChangeListener(handleWorkspaceChange);
+      workspace.dispose();
+      primaryWorkspace.current = null;
     };
-  }, [onCodeChange]);
+  }, []);
 
   return (
     <div
       ref={blocklyDiv}
-      className="w-full h-full min-h-[500px] border border-zinc-800 rounded-lg overflow-hidden"
+      className="relative isolate z-0 flex-1 w-full min-h-[490px]"
+      aria-label="JavaScript Playground Blockly Workspace"
     />
   );
 };

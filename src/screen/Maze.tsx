@@ -266,7 +266,7 @@ const MazeScreen: React.FC = () => {
               hint={currentLevel.hint}
               showHint={showHint}
               errorMsg={errorMsg}
-              onToggleHint={() => setShowHint((prev) => !prev)}
+              // onToggleHint={() => setShowHint((prev) => !prev)}
               onNextLevel={() => handleSelectLevel(levelIndex + 1)}
             />
           </div>

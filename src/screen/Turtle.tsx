@@ -302,7 +302,7 @@ const TurtleScreen: React.FC = () => {
               unlockedBlockNote={currentQuestion.unlockedBlockNote}
               hint={currentQuestion.hint}
               showHint={showHint}
-              onToggleHint={() => setShowHint((prev) => !prev)}
+              // onToggleHint={() => setShowHint((prev) => !prev)}
               onNextLevel={() => handleSelectLevel(levelIndex + 1)}
             />
           </div>

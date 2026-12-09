@@ -5,7 +5,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Flag,
-  HelpCircle,
+  // HelpCircle,
   Sparkles,
 } from "lucide-react";
 
@@ -21,7 +21,7 @@ interface MazeStatusPanelProps {
   hint: string;
   showHint: boolean;
   errorMsg: string | null;
-  onToggleHint: () => void;
+  // onToggleHint: () => void;
   onNextLevel: () => void;
 }
 
@@ -37,7 +37,7 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
   hint,
   showHint,
   errorMsg,
-  onToggleHint,
+  // onToggleHint,
   onNextLevel,
 }) => {
   return (
@@ -94,14 +94,14 @@ export const MazeStatusPanel: React.FC<MazeStatusPanelProps> = ({
               : "No block limit (sequential practice)"}
           </span>
 
-          <button
+          {/* <button
             type="button"
             onClick={onToggleHint}
             className="inline-flex items-center gap-1.5 text-zinc-300 hover:text-emerald-400 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded px-1.5 py-0.5"
           >
             <HelpCircle className="size-3.5" aria-hidden="true" />
             <span>{showHint ? "Hide Hint" : "Show Hint"}</span>
-          </button>
+          </button> */}
         </div>
 
         {showHint && (
